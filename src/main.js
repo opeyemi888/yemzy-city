@@ -31,8 +31,8 @@ hud.className="hud";
 hud.innerHTML=`
   <div class="brand"><strong>YEMZY CITY</strong><span>DISTRICT 01 · LAGOS</span><span class="district-note">EXPANDED CITY FOUNDATION</span></div>
   <div class="status"><span id="clock-label">3:00 PM</span><span id="weather-label">CLEAR WEATHER</span><span id="people-label">CITY LIFE ACTIVE</span></div>
-  <div class="tools"><button id="time-btn">TIME: AFTERNOON</button><button id="weather-btn">WEATHER: CLEAR</button><button id="quit-btn">QUIT GAME</button><button id="interact-btn">FIND ENTRANCE</button><span id="interaction-hint">Approach a marked building entrance</span></div>
-  <div class="hint">WASD / ARROWS · DRAG TO LOOK · SHIFT TO RUN · E TO ENTER / EXIT</div>
+  <div class="tools"><button id="time-btn">TIME: AFTERNOON</button><button id="weather-btn">WEATHER: CLEAR</button><button id="quit-btn">QUIT GAME</button><button id="interact-btn">FIND ENTRANCE</button><button id="sit-btn" hidden>SIT</button><span id="interaction-hint">Approach a marked building entrance</span></div>
+  <div class="hint">WASD / ARROWS · DRAG TO LOOK · SHIFT TO RUN · E ENTER / EXIT · F SIT</div>
   <div class="mobile-pad">
     <button data-move="forward" aria-label="Move forward">▲</button>
     <div><button data-move="left" aria-label="Move left">◀</button><button data-move="back" aria-label="Move back">▼</button><button data-move="right" aria-label="Move right">▶</button></div>
@@ -73,10 +73,17 @@ function interact(){
   interactBtn.textContent=buildings.isInside()?"EXIT BUILDING":buildings.getPrompt(player.position);
 }
 interactBtn.addEventListener("click",interact);
+const sitBtn=hud.querySelector("#sit-btn");
+sitBtn.addEventListener("click",()=>{
+  const result=buildings.sit(player);
+  interactionHint.textContent=result.message;
+  sitBtn.textContent=result.sitting?"STAND UP":"SIT";
+});
 const keys=new Set(),held=new Set();
 window.addEventListener("keydown",e=>{
   const key=e.key.toLowerCase();
   if(key==="e"&&!e.repeat){interact();return;}
+  if(key==="f"&&!e.repeat){const result=buildings.sit(player);interactionHint.textContent=result.message;sitBtn.textContent=result.sitting?"STAND UP":"SIT";return;}
   keys.add(key);
 });
 window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
@@ -109,7 +116,7 @@ function animate(){
   const right=keys.has("d")||keys.has("arrowright")||held.has("right");
   const isRunning=running||keys.has("shift");
   let dx=(right?1:0)-(left?1:0),dz=(back?1:0)-(forward?1:0);
-  const moving=Math.hypot(dx,dz)>0;
+  const moving=Math.hypot(dx,dz)>0&&!buildings.isSitting();
   if(moving){
     const length=Math.hypot(dx,dz);dx/=length;dz/=length;
     const speed=(isRunning?9:4.8)*dt;
@@ -142,6 +149,8 @@ function animate(){
   updateCityLife(dt,elapsed);
   if(activeProfile && elapsed-lastSaveAt>3){saveLastPosition(activeProfile,player.position);lastSaveAt=elapsed;}
   if(!buildings.isInside())interactBtn.textContent=buildings.getPrompt(player.position);
+  sitBtn.hidden=!buildings.canSit(player.position);
+  if(!sitBtn.hidden)sitBtn.textContent=buildings.isSitting()?"STAND UP":"SIT";
   renderer.render(scene,camera);
 }
 loading?.remove();
