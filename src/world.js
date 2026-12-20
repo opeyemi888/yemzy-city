@@ -78,11 +78,12 @@ function makeCar(color, x, z, direction) {
   const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.9,0.8,1.5),mat("#9bb5c3",0.28));
   cabin.position.set(-0.15,1.48,0); group.add(cabin);
   const wheelMat=mat("#171b20");
+  const wheels=[];
   for (const wx of [-1.25,1.25]) for (const wz of [-0.88,0.88]) {
     const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.38,0.2,8),wheelMat);
-    wheel.rotation.x=Math.PI/2; wheel.position.set(wx,0.42,wz); group.add(wheel);
+    wheel.rotation.x=Math.PI/2; wheel.position.set(wx,0.42,wz); group.add(wheel); wheels.push(wheel);
   }
-  group.position.set(x,0,z); group.userData.direction=direction;
+  group.position.set(x,0,z); group.userData.direction=direction; group.userData.wheels=wheels;
   return group;
 }
 
@@ -92,12 +93,12 @@ function makePedestrian(x,z,index) {
   const trousers=mat("#27313b"), limbGeo=new THREE.CapsuleGeometry(0.105,0.55,2,5);
   const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.27,0.55,3,7),shirt); torso.position.y=1.22; group.add(torso);
   const head=new THREE.Mesh(new THREE.SphereGeometry(0.19,8,7),skin); head.position.y=1.92; group.add(head);
-  const legs=[];
+  const legs=[],arms=[];
   for(const side of [-1,1]) {
     const leg=new THREE.Mesh(limbGeo,trousers); leg.position.set(side*0.13,0.48,0); group.add(leg); legs.push(leg);
-    const arm=new THREE.Mesh(limbGeo,shirt); arm.scale.set(0.72,0.82,0.72); arm.position.set(side*0.34,1.25,0); group.add(arm);
+    const arm=new THREE.Mesh(limbGeo,shirt); arm.scale.set(0.72,0.82,0.72); arm.position.set(side*0.34,1.25,0); group.add(arm); arms.push(arm);
   }
-  group.userData.legs=legs; group.userData.phase=index*0.9;
+  group.userData.legs=legs; group.userData.arms=arms; group.userData.phase=index*0.9;
   group.position.set(x,0,z);
   return group;
 }
@@ -120,6 +121,7 @@ export function createCityLife(scene) {
   return (dt, elapsed) => {
     for(const car of cars) {
       car.position.x += car.userData.direction * dt * 8.5;
+      for(const wheel of car.userData.wheels) wheel.rotation.z += dt * 12 * car.userData.direction;
       if(car.position.x>94) car.position.x=-94;
       if(car.position.x< -94) car.position.x=94;
     }
@@ -130,6 +132,8 @@ export function createCityLife(scene) {
       const swing=Math.sin(elapsed*5+ped.userData.phase)*0.35;
       ped.userData.legs[0].rotation.x=swing;
       ped.userData.legs[1].rotation.x=-swing;
+      ped.userData.arms[0].rotation.x=-swing*0.65;
+      ped.userData.arms[1].rotation.x=swing*0.65;
     }
   };
 }
