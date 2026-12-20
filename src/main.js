@@ -44,7 +44,8 @@ const musicPlayer=createMusicPlayer(hud.querySelector(".tools"), true, enabled =
 });
 const timeBtn=hud.querySelector("#time-btn"),weatherBtn=hud.querySelector("#weather-btn");
 const clockLabel=hud.querySelector("#clock-label"),weatherLabel=hud.querySelector("#weather-label");
-const interactBtn=hud.querySelector("#interact-btn"),interactionHint=hud.querySelector("#interaction-hint");\nconst playerLabel=hud.querySelector("#player-label");
+const interactBtn=hud.querySelector("#interact-btn"),interactionHint=hud.querySelector("#interaction-hint");
+const playerLabel=hud.querySelector("#player-label");
 hud.querySelector("#quit-btn").addEventListener("click",()=>{
   if(activeProfile)saveLastPosition(activeProfile,player.position);
   musicPlayer.pause();
