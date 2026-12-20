@@ -170,7 +170,21 @@ function animate(){
   updateCityLife(dt,elapsed);
   renderer.render(scene,camera);
 }
-loading?.remove(); animate();
+const enterButton = document.querySelector("#enter-city");
+if (loading && enterButton) {
+  loading.classList.add("ready");
+  loading.querySelector("#loading-message").textContent = "Your city is ready. Step inside.";
+  enterButton.disabled = false;
+  enterButton.textContent = "ENTER CITY";
+  enterButton.addEventListener("click", () => {
+    loading.classList.add("leaving");
+    window.setTimeout(() => loading.remove(), 450);
+    animate();
+  }, { once: true });
+} else {
+  loading?.remove();
+  animate();
+}
 window.addEventListener("resize",()=>{
   camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
