@@ -69,3 +69,5 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 
 .tools button#quit-btn{opacity:.62;border-color:rgba(255,255,255,.22);background:rgba(10,18,27,.68);font-size:9px;padding:7px 10px}
 .tools button#quit-btn:hover{opacity:1}
+
+.player-label{font-size:9px;letter-spacing:.12em;color:#b9f0dc;text-shadow:0 1px 8px #17202a}
