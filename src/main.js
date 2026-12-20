@@ -12,11 +12,17 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color("#91b5ca");
 scene.fog=new THREE.Fog("#91b5ca",70,260);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,650);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"low-power"});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
-renderer.setSize(innerWidth,innerHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-root.appendChild(renderer.domElement);
+let renderer;
+try {
+  renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"low-power"});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  root.appendChild(renderer.domElement);
+} catch (error) {
+  window.__yemzyBootFailed?.("This browser could not start the 3D graphics needed by YEMZY CITY. Please update Chrome, close other heavy apps, and try again.");
+  throw error;
+}
 scene.add(new THREE.HemisphereLight("#dceaf2","#4b5548",1.55));
 const sun=new THREE.DirectionalLight("#fff0d3",1.8);sun.position.set(-34,55,28);scene.add(sun);
 buildLagosDistrict(scene);
@@ -164,26 +170,47 @@ function animate(){
   if(!sitBtn.hidden)sitBtn.textContent=buildings.isSitting()?"STAND UP":"SIT";
   renderer.render(scene,camera);
 }
-loading?.remove();
-createOnboarding({onEnter(profile){
-  activeProfile=profile;
-  scene.remove(player);
-  player=createPlayer(profile);
-  player.position.set(profile.lastPosition?.x ?? 0,0,profile.lastPosition?.z ?? 5);
-  scene.add(player);
-  musicPlayer.setEnabled(profile.musicEnabled !== false);
-  musicPlayer.start();
-  const reveal=document.createElement("section");
-  reveal.className="city-reveal";
-  reveal.innerHTML='<div><p>YOUR STORY BEGINS</p><h1>YEMZY CITY</h1><span>WELCOME HOME</span></div>';
-  root.appendChild(reveal);
-  window.setTimeout(()=>{
-    reveal.classList.add("fade-out");
-    playWelcomeNarration(profile.name);
-    window.setTimeout(()=>reveal.remove(),1100);
-  },2200);
-  animate();
-}});
+// Show a live 3D view of Lagos behind the welcome screen before asking for a profile.
+camera.position.set(0,30,58);
+camera.lookAt(0,28,-68);
+renderer.render(scene,camera);
+document.documentElement.dataset.yemzyReady="true";
+
+const enterCityButton=loading?.querySelector("#enter-city");
+if(enterCityButton){
+  enterCityButton.disabled=false;
+  enterCityButton.textContent="ENTER CITY";
+  const loadingMessage=loading.querySelector("#loading-message");
+  if(loadingMessage)loadingMessage.textContent="Your city is ready. Your story is waiting.";
+  enterCityButton.addEventListener("click",()=>{
+    enterCityButton.disabled=true;
+    loading.classList.add("leaving");
+    window.setTimeout(()=>loading.remove(),650);
+    createOnboarding({onEnter(profile){
+      activeProfile=profile;
+      scene.remove(player);
+      player=createPlayer(profile);
+      player.position.set(profile.lastPosition?.x ?? 0,0,profile.lastPosition?.z ?? 5);
+      scene.add(player);
+      if(profile.isNew){
+        buildings.enterWelcomeHouse(player);
+        saveLastPosition(profile,player.position);
+      }
+      musicPlayer.setEnabled(profile.musicEnabled !== false);
+      musicPlayer.start();
+      const reveal=document.createElement("section");
+      reveal.className="city-reveal";
+      reveal.innerHTML='<div><p>YOUR STORY BEGINS</p><h1>YEMZY CITY</h1><span>WELCOME HOME</span></div>';
+      root.appendChild(reveal);
+      window.setTimeout(()=>{
+        reveal.classList.add("fade-out");
+        playWelcomeNarration(profile.name);
+        window.setTimeout(()=>reveal.remove(),1100);
+      },2200);
+      animate();
+    }});
+  },{once:true});
+}
 window.addEventListener("resize",()=>{
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
