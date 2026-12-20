@@ -61,6 +61,14 @@ export function createPlayer(profile = {}) {
 }
 
 export function animatePlayer(player, moving, running, elapsed, dt) {
+  if(player.userData.sitting){
+    player.userData.legs[0].rotation.x=1.25;
+    player.userData.legs[1].rotation.x=1.25;
+    player.userData.arms[0].rotation.x=-0.15;
+    player.userData.arms[1].rotation.x=-0.15;
+    player.position.y=-0.25;
+    return;
+  }
   const swing=moving?Math.sin(elapsed*(running?12:8))*0.48:0;
   player.userData.legs[0].rotation.x=THREE.MathUtils.damp(player.userData.legs[0].rotation.x,swing,12,dt);
   player.userData.legs[1].rotation.x=THREE.MathUtils.damp(player.userData.legs[1].rotation.x,-swing,12,dt);
