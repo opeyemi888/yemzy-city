@@ -1,0 +1,24 @@
+name: YEMZY CITY development build
+
+on:
+  push:
+    branches:
+      - yemzy-development
+  pull_request:
+    branches:
+      - yemzy-development
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out development code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build browser game
+        run: npm run build
