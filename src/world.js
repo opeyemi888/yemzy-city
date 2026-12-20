@@ -58,7 +58,7 @@ function addMetropolitanStreetDetails(scene){
   }
   for(const x of [-65,65]){
     box(scene,x+6.48,0.035,0,0.22,0.16,150,curb);
-    box(scene,x-6.48,0.035,0.22,0.16,150,curb);
+    box(scene,x-6.48,0.035,0,0.22,0.16,150,curb);
   }
   // Zebra crossings at the six major junctions.
   for(const roadZ of [-30,0,30])for(const junctionX of [-65,65]){
