@@ -66,3 +66,6 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 @keyframes reveal-in{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
 @keyframes reveal-out{to{opacity:0;transform:scale(1.025)}}
 @media(max-height:650px){.onboarding{align-items:start}.onboarding-panel{gap:7px;padding:14px}.onboarding-panel h1{font-size:28px}}
+
+.tools button#quit-btn{opacity:.62;border-color:rgba(255,255,255,.22);background:rgba(10,18,27,.68);font-size:9px;padding:7px 10px}
+.tools button#quit-btn:hover{opacity:1}
