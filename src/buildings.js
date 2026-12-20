@@ -9,8 +9,12 @@ function createShell(scene,{x,z,name,type}) {
   const shell=new THREE.Group(); shell.position.set(x,0,z); scene.add(shell);
   const wall=mat(type==="shop"?"#c9bda9":"#b7b3a8");
   const glass=mat("#24465a",0.28), frame=mat("#d7e0e2",0.48), doorMat=mat("#4a3427");
-  addBox(shell,0,0,0,12,7,10,wall);
-  // A visible facade opening: two wall piers, lintel, glass panels and a hinged door.
+  // Build the shell as separate walls so the ground-floor entrance is a real opening.
+  addBox(shell,0,0,-5.08,12,7,0.24,wall);
+  addBox(shell,-5.88,0,0,0.24,7,10,wall);
+  addBox(shell,5.88,0,0,0.24,7,10,wall);
+  addBox(shell,0,6.8,0,12,0.24,10,wall);
+  // Two facade piers and a lintel leave a clear doorway in the centre.
   addBox(shell,-4.2,0,5.08,3.6,6.8,0.24,wall);
   addBox(shell,4.2,0,5.08,3.6,6.8,0.24,wall);
   addBox(shell,0,6.05,5.08,4.8,0.9,0.24,wall);
