@@ -24,6 +24,23 @@ function texturedMat(color,texture,roughness,repeatX=1,repeatY=1){
   const map=texture.clone();map.repeat.set(repeatX,repeatY);map.needsUpdate=true;
   return new THREE.MeshStandardMaterial({color,roughness,map});
 }
+
+// Load a real CC0 asphalt surface from Poly Haven; the generated grain above remains
+// as a local fallback if the external image cannot be reached.
+function applyExternalTexture(material,url,repeatX=1,repeatY=1){
+  const loader=new THREE.TextureLoader();
+  loader.setCrossOrigin("anonymous");
+  loader.load(url,texture=>{
+    texture.colorSpace=THREE.SRGBColorSpace;
+    texture.wrapS=THREE.RepeatWrapping;
+    texture.wrapT=THREE.RepeatWrapping;
+    texture.repeat.set(repeatX,repeatY);
+    texture.anisotropy=4;
+    texture.needsUpdate=true;
+    material.map=texture;
+    material.needsUpdate=true;
+  },undefined,()=>{});
+}
 const solidBuildingFootprints=[];
 function box(scene,x,y,z,w,h,d,material){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
@@ -85,6 +102,7 @@ function makePedestrian(x,z,index){
 export function buildLagosDistrict(scene){
   solidBuildingFootprints.length=0;
   const grass=texturedMat("#68745d",groundGrain,0.98,18,12),asphalt=texturedMat("#343b40",roadGrain,0.96,24,2),concrete=texturedMat("#aaa79e",sidewalkGrain,0.95,18,2),lane=mat("#d9d3bd");
+  applyExternalTexture(asphalt,"https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_diff_1k.jpg",24,2);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(280,190),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-0.1;scene.add(ground);
   // Three broad east-west roads and two cross-city connectors create a walkable district grid.
   for(const z of [-30,0,30]){
