@@ -27,17 +27,17 @@ function texturedMat(color,texture,roughness,repeatX=1,repeatY=1){
 
 // Load a real CC0 asphalt surface from Poly Haven; the generated grain above remains
 // as a local fallback if the external image cannot be reached.
-function applyExternalTexture(material,url,repeatX=1,repeatY=1){
+function applyExternalTexture(material,url,repeatX=1,repeatY=1,slot="map"){
   const loader=new THREE.TextureLoader();
   loader.setCrossOrigin("anonymous");
   loader.load(url,texture=>{
-    texture.colorSpace=THREE.SRGBColorSpace;
+    texture.colorSpace=slot==="map"?THREE.SRGBColorSpace:THREE.NoColorSpace;
     texture.wrapS=THREE.RepeatWrapping;
     texture.wrapT=THREE.RepeatWrapping;
     texture.repeat.set(repeatX,repeatY);
     texture.anisotropy=4;
     texture.needsUpdate=true;
-    material.map=texture;
+    material[slot]=texture;
     material.needsUpdate=true;
   },undefined,()=>{});
 }
@@ -92,9 +92,16 @@ function building(scene,x,z,w,d,h,color,glass=false){
   solidBuildingFootprints.push({x,z,halfW:w/2+0.65,halfD:d/2+0.65});
   const floors=Math.max(3,Math.floor(h/3.15));
   const floorH=h/floors;
-  const base=new THREE.MeshStandardMaterial({color,roughness:0.82});
+  const facadeMap=facadeGrain.clone();
+  facadeMap.repeat.set(Math.max(1,w/3),Math.max(1,h/3));
+  facadeMap.needsUpdate=true;
+  const facadeRoughness=facadeGrain.clone();
+  facadeRoughness.colorSpace=THREE.NoColorSpace;
+  facadeRoughness.repeat.copy(facadeMap.repeat);
+  facadeRoughness.needsUpdate=true;
+  const base=new THREE.MeshStandardMaterial({color,roughness:0.86,map:facadeMap,roughnessMap:facadeRoughness});
   const darkStone=mat("#343c42",0.76),metal=mat("#424d55",0.48);
-  const glassMat=new THREE.MeshStandardMaterial({color:glass?"#8da9b7":"#536a75",metalness:0.32,roughness:0.22});
+  const glassMat=new THREE.MeshPhysicalMaterial({color:glass?"#9eb9c5":"#657982",metalness:0.22,roughness:0.17,clearcoat:0.72,clearcoatRoughness:0.14});
   const wall=box(scene,x,0,z,w,h,d,base);
   // A darker, substantial ground-floor plinth gives each block a believable street-level base.
   box(scene,x,0,z,w+0.18,Math.min(1.1,floorH*0.38),d+0.18,darkStone);
@@ -158,8 +165,8 @@ function tree(scene,x,z,s=1){
 }
 function makeCar(color,x,z,direction){
   const group=new THREE.Group();
-  const paint=new THREE.MeshStandardMaterial({color,metalness:0.48,roughness:0.28});
-  const glass=new THREE.MeshStandardMaterial({color:"#263c49",metalness:0.3,roughness:0.16});
+  const paint=new THREE.MeshPhysicalMaterial({color,metalness:0.42,roughness:0.27,clearcoat:0.92,clearcoatRoughness:0.12});
+  const glass=new THREE.MeshPhysicalMaterial({color:"#263c49",metalness:0.08,roughness:0.1,transparent:true,opacity:0.78,clearcoat:0.82,clearcoatRoughness:0.08});
   const rubber=mat("#17191b",0.94),rim=mat("#aeb7bb",0.32);
   const body=new THREE.Mesh(new THREE.BoxGeometry(4.1,0.72,1.82),paint);body.position.y=0.78;group.add(body);
   const hood=new THREE.Mesh(new THREE.BoxGeometry(1.12,0.22,1.76),paint);hood.position.set(1.38,1.12,0);group.add(hood);
@@ -194,6 +201,9 @@ export function buildLagosDistrict(scene){
   solidBuildingFootprints.length=0;
   const grass=texturedMat("#68745d",groundGrain,0.98,18,12),asphalt=texturedMat("#343b40",roadGrain,0.96,24,2),concrete=texturedMat("#aaa79e",sidewalkGrain,0.95,18,2),lane=mat("#d9d3bd");
   applyExternalTexture(asphalt,"https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_diff_1k.jpg",24,2);
+  applyExternalTexture(asphalt,"https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_nor_gl_1k.jpg",24,2,"normalMap");
+  applyExternalTexture(asphalt,"https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_rough_1k.jpg",24,2,"roughnessMap");
+  asphalt.normalScale.set(0.38,0.38);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(280,190),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-0.1;scene.add(ground);
   // Three broad east-west roads and two cross-city connectors create a walkable district grid.
   for(const z of [-30,0,30]){
