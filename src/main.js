@@ -6,6 +6,7 @@ import { createEnterableBuildings } from "./buildings.js";
 import { createOnboarding, saveLastPosition, playWelcomeNarration } from "./onboarding.js";
 import { createMusicPlayer } from "./audio.js";
 
+window.__yemzyStage = "Preparing the 3D scene";
 const root=document.querySelector("#game");
 const loading=document.querySelector("#loading");
 const scene=new THREE.Scene();
@@ -13,6 +14,7 @@ scene.background=new THREE.Color("#91b5ca");
 scene.fog=new THREE.Fog("#91b5ca",70,260);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,650);
 let renderer;
+window.__yemzyStage = "Creating WebGL graphics renderer";
 try {
   renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"low-power"});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1));
@@ -20,16 +22,19 @@ try {
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   root.appendChild(renderer.domElement);
 } catch (error) {
-  window.__yemzyBootFailed?.("This browser could not start the 3D graphics needed by YEMZY CITY. Please update Chrome, close other heavy apps, and try again.");
+  window.__yemzyBootFailed?.("Stage: Creating WebGL graphics renderer\\n" + (error?.message || String(error)) + (error?.stack ? "\\n" + String(error.stack).slice(0,700) : ""));
   throw error;
 }
+window.__yemzyStage = "Building Lagos environment";
 scene.add(new THREE.HemisphereLight("#dceaf2","#4b5548",1.55));
 const sun=new THREE.DirectionalLight("#fff0d3",1.8);sun.position.set(-34,55,28);scene.add(sun);
 buildLagosDistrict(scene);
+window.__yemzyStage = "Creating city activity and buildings";
 const updateCityLife=createCityLife(scene);
 const buildings=createEnterableBuildings(scene);
 const rain=createWeatherParticles(scene);
 
+window.__yemzyStage = "Creating player and interface";
 let player=createPlayer();player.position.set(0,0,5);scene.add(player);
 let activeProfile=null;
 const hud=document.createElement("section");
@@ -170,6 +175,7 @@ function animate(){
   if(!sitBtn.hidden)sitBtn.textContent=buildings.isSitting()?"STAND UP":"SIT";
   renderer.render(scene,camera);
 }
+window.__yemzyStage = "Rendering the initial Lagos scene";
 // Show a live 3D view of Lagos behind the welcome screen before asking for a profile.
 camera.position.set(0,30,58);
 camera.lookAt(0,28,-68);
@@ -211,6 +217,7 @@ if(enterCityButton){
     }});
   },{once:true});
 }
+window.__yemzyStage = "Ready";
 window.addEventListener("resize",()=>{
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
