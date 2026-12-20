@@ -9,7 +9,16 @@
   </head>
   <body>
     <main id="game">
-      <div id="loading" role="status">Preparing YEMZY CITY…</div>
+      <section id="loading" role="status" aria-live="polite">
+      <div class="loading-panel">
+        <p class="loading-kicker">WELCOME TO</p>
+        <h1>YEMZY CITY</h1>
+        <p class="loading-tagline">YOUR WORLD. YOUR LIFE. YOUR CITY.</p>
+        <div class="loading-track" aria-hidden="true"><span></span></div>
+        <p id="loading-message">Preparing your city…</p>
+        <button id="enter-city" type="button" disabled>LOADING…</button>
+      </div>
+    </section>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>
