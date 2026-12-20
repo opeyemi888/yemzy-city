@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import "./style.css";
-import { buildLagosDistrict, createWeatherParticles, createCityLife, isBlockedPosition } from "./world.js";
+import { buildLagosDistrict, createWeatherParticles, createCityLife, isBlockedPosition, isBlockedPosition } from "./world.js";
 import { createPlayer, animatePlayer } from "./player.js";
 import { createEnterableBuildings } from "./buildings.js";
 import { createOnboarding, saveLastPosition, playWelcomeNarration } from "./onboarding.js";
@@ -123,8 +123,14 @@ function animate(){
   if(moving){
     const length=Math.hypot(dx,dz);dx/=length;dz/=length;
     const speed=(isRunning?9:4.8)*dt;
-    player.position.x+=(dx*Math.cos(yaw)+dz*Math.sin(yaw))*speed;
-    player.position.z+=(-dx*Math.sin(yaw)+dz*Math.cos(yaw))*speed;
+    const oldX=player.position.x,oldZ=player.position.z;
+    const nextX=oldX+(dx*Math.cos(yaw)+dz*Math.sin(yaw))*speed;
+    const nextZ=oldZ+(-dx*Math.sin(yaw)+dz*Math.cos(yaw))*speed;
+    if(!buildings.isInside() && isBlockedPosition(nextX,nextZ)){
+      player.position.x=oldX;player.position.z=oldZ;
+    } else {
+      player.position.x=nextX;player.position.z=nextZ;
+    }
     player.rotation.y=Math.atan2(dx,dz)+yaw;
   }
   if(buildings.isInside())buildings.constrain(player);
