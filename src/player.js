@@ -9,9 +9,9 @@ function capsule(parent, radius, length, mat, position, scale=[1,1,1]) {
   parent.add(mesh); return mesh;
 }
 
-export function createPlayer() {
+export function createPlayer(profile = {}) {
   const root=new THREE.Group();
-  const skin=material("#875b43"), skinLight=material("#98694e");
+  const skin=material(profile.skin || "#875b43"), skinLight=material(profile.skin || "#98694e");
   const shirt=material("#244d68"), shirtTrim=material("#d4dce2");
   const pants=material("#202a36"), shoes=material("#111820",0.65);
   const hair=material("#171513"), eyes=material("#171717",0.35);
