@@ -98,7 +98,7 @@ export function createEnterableBuildings(scene){
     interior:createInterior(scene,opts),
     doorOpen:false
   }));
-  let inside=null;
+  let inside=null;let sitting=false;
   function nearest(position){
     let best=null,dist=Infinity;
     for(const item of items){
@@ -125,6 +125,23 @@ export function createEnterableBuildings(scene){
     inside=item;
     return {inside:true,message:"Inside "+item.name};
   }
+  function canSit(position){
+    if(!inside || inside.type!=="welcome" || sitting)return false;
+    return Math.hypot(position.x-(inside.x-2.6),position.z-(inside.z+0.45))<2.0;
+  }
+  function sit(player){
+    if(sitting){
+      sitting=false;player.userData.sitting=false;
+      player.position.set(inside.x-2.6,0,inside.z+1.45);
+      return {sitting:false,message:"You stood up."};
+    }
+    if(!canSit(player.position))return {sitting:false,message:"Move closer to the sofa to sit."};
+    sitting=true;player.userData.sitting=true;
+    player.position.set(inside.x-2.6,-0.25,inside.z+0.35);
+    player.rotation.y=Math.PI;
+    return {sitting:true,message:"You are sitting in the Welcome House."};
+  }
+  function isSitting(){return sitting;}
   function getPrompt(position){
     if(inside) return "EXIT BUILDING";
     const item=nearest(position);
@@ -145,5 +162,5 @@ export function createEnterableBuildings(scene){
     player.position.x=THREE.MathUtils.clamp(player.position.x,inside.x-4.8,inside.x+4.8);
     player.position.z=THREE.MathUtils.clamp(player.position.z,inside.z-3.8,inside.z+4.1);
   }
-  return {interact,getPrompt,isInside,constrain,enterWelcomeHouse};
+  return {interact,getPrompt,isInside,constrain,enterWelcomeHouse,canSit,sit,isSitting};
 }
