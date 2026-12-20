@@ -63,7 +63,7 @@ export function createOnboarding({ onEnter }) {
   overlay.querySelector("#profile-enter").addEventListener("click", () => {
     const playerName = name.value.trim();
     if (!playerName) { note.textContent = "Please enter a player name first."; name.focus(); return; }
-    const profile = { name: playerName, gender, skin, lastPosition: existing?.lastPosition || { x: 0, y: 0, z: 5 }, musicEnabled: existing?.musicEnabled ?? true };
+    const profile = { name: playerName, gender, skin, isNew: !existing, lastPosition: existing?.lastPosition || { x: 0, y: 0, z: 5 }, musicEnabled: existing?.musicEnabled ?? true };
     savePlayerProfile(profile);
     overlay.remove();
     onEnter(profile);
