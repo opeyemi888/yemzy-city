@@ -3,8 +3,8 @@ import "./style.css";
 import { buildLagosDistrict, createWeatherParticles, createCityLife, isBlockedPosition } from "./world.js";
 import { createPlayer, animatePlayer } from "./player.js";
 import { createEnterableBuildings } from "./buildings.js";
-import { createOnboarding, saveLastPosition, playWelcomeNarration } from "./onboarding.js";
-import { createMusicPlayer } from "./audio.js";
+import { createOnboarding, saveLastPosition } from "./onboarding.js";
+
 
 window.__yemzyStage = "Preparing the 3D scene";
 const root=document.querySelector("#game");
@@ -40,7 +40,7 @@ let activeProfile=null;
 const hud=document.createElement("section");
 hud.className="hud";
 hud.innerHTML=`
-  <div class="brand"><strong>YEMZY CITY</strong><span>DISTRICT 01 · LAGOS</span><span id="player-label" class="player-label">PLAYER PROFILE</span><span class="district-note">EXPANDED CITY FOUNDATION</span></div>
+  <div class="brand"><strong>YEMZY CITY</strong><span>OPEN WORLD</span><span id="player-label" class="player-label">PLAYER PROFILE</span></div>
   <div class="status"><span id="clock-label">3:00 PM</span><span id="weather-label">CLEAR WEATHER</span><span id="people-label">CITY LIFE ACTIVE</span></div>
   <div class="tools"><button id="time-btn">TIME: AFTERNOON</button><button id="weather-btn">WEATHER: CLEAR</button><button id="quit-btn">QUIT GAME</button><button id="interact-btn">FIND ENTRANCE</button><button id="sit-btn" hidden>SIT</button><button id="talk-btn" hidden>TALK</button><span id="interaction-hint">Approach a marked building entrance</span></div>
   <div class="hint">WASD / ARROWS · DRAG TO LOOK · SHIFT TO RUN · E ENTER / EXIT · F SIT · G TALK</div>
@@ -50,16 +50,13 @@ hud.innerHTML=`
     <button id="run-btn" class="run-btn">HOLD TO RUN</button>
   </div>`;
 root.appendChild(hud);
-const musicPlayer=createMusicPlayer(hud.querySelector(".tools"), true, enabled => {
-  if(activeProfile){activeProfile.musicEnabled=enabled;saveLastPosition(activeProfile,player.position);localStorage.setItem("yemzy-city-player-v1",JSON.stringify(activeProfile));}
-});
+
 const timeBtn=hud.querySelector("#time-btn"),weatherBtn=hud.querySelector("#weather-btn");
 const clockLabel=hud.querySelector("#clock-label"),weatherLabel=hud.querySelector("#weather-label");
 const interactBtn=hud.querySelector("#interact-btn"),interactionHint=hud.querySelector("#interaction-hint");
 const playerLabel=hud.querySelector("#player-label");
 hud.querySelector("#quit-btn").addEventListener("click",()=>{
   if(activeProfile)saveLastPosition(activeProfile,player.position);
-  musicPlayer.pause();
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
   window.location.reload();
 });
@@ -202,15 +199,12 @@ if(enterCityButton){
         buildings.enterWelcomeHouse(player);
         saveLastPosition(profile,player.position);
       }
-      musicPlayer.setEnabled(profile.musicEnabled !== false);
-      musicPlayer.start();
       const reveal=document.createElement("section");
       reveal.className="city-reveal";
       reveal.innerHTML='<div><p>YOUR STORY BEGINS</p><h1>YEMZY CITY</h1><span>WELCOME HOME</span></div>';
       root.appendChild(reveal);
       window.setTimeout(()=>{
         reveal.classList.add("fade-out");
-        playWelcomeNarration(profile.name);
         window.setTimeout(()=>reveal.remove(),1100);
       },2200);
       animate();
