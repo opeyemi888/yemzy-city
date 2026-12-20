@@ -42,6 +42,7 @@ setBootStage("Creating city activity and buildings");
 const updateCityLife=createCityLife(scene);
 const buildings=createEnterableBuildings(scene);
 const rain=createWeatherParticles(scene);
+if(renderer.shadowMap.enabled){scene.traverse(object=>{if(object.isMesh||object.isInstancedMesh){object.castShadow=true;object.receiveShadow=true;}});}
 
 setBootStage("Creating player and controls");
 let player=createPlayer();player.position.set(0,0,5);scene.add(player);
