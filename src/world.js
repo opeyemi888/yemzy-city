@@ -44,7 +44,7 @@ function applyExternalTexture(material,url,repeatX=1,repeatY=1){
 const solidBuildingFootprints=[];
 function box(scene,x,y,z,w,h,d,material){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
-  mesh.position.set(x,y+h/2,z); scene.add(mesh); return mesh;
+  mesh.position.set(x,y+h/2,z); mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh); return mesh;
 }
 
 function addMetropolitanStreetDetails(scene){
