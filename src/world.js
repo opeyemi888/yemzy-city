@@ -115,7 +115,7 @@ export function createCityLife(scene){
     const ped=makePedestrian(-105+Math.floor(i/2)*24,side*8.2,i);
     scene.add(ped);people.push(ped);
   }
-  return(dt,elapsed)=>{
+  const update=(dt,elapsed)=>{
     for(const car of cars){
       car.position.x+=car.userData.direction*dt*8.5;
       for(const wheel of car.userData.wheels)wheel.rotation.z+=dt*12*car.userData.direction;
@@ -129,6 +129,28 @@ export function createCityLife(scene){
       ped.userData.arms[0].rotation.x=-swing*0.65;ped.userData.arms[1].rotation.x=swing*0.65;
     }
   };
+  update.getNearbyPedestrian=(position)=>{
+    let nearest=null,dist=Infinity;
+    for(const ped of people){
+      const d=Math.hypot(position.x-ped.position.x,position.z-ped.position.z);
+      if(d<dist){dist=d;nearest=ped;}
+    }
+    return dist<3.4?nearest:null;
+  };
+  update.talkToNearbyPedestrian=(position)=>{
+    const ped=update.getNearbyPedestrian(position);
+    if(!ped)return "No one is close enough to talk to.";
+    const lines=[
+      "Good afternoon! Welcome to the neighbourhood.",
+      "The city is growing fast. There is always something new to see.",
+      "Have you visited Yemzy Market yet?",
+      "Beautiful day, isn't it? Enjoy your time in the city.",
+      "I'm just heading down the street. Maybe we'll meet again."
+    ];
+    const line=lines[Math.abs(Math.round(ped.userData.phase*10))%lines.length];
+    return line;
+  };
+  return update;
 }
 export function createWeatherParticles(scene){
   const count=420,positions=new Float32Array(count*3);
