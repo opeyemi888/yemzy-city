@@ -21,14 +21,22 @@ try {
   renderer.setPixelRatio(Math.min(devicePixelRatio,1));
   renderer.setSize(innerWidth,innerHeight);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.08;
+  // Reserve real-time shadow maps for devices with enough memory; low-end phones keep the lighter path.
+  const supportsRealtimeShadows=(navigator.deviceMemory||4)>=6;
+  renderer.shadowMap.enabled=supportsRealtimeShadows;
+  if(supportsRealtimeShadows) renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   root.appendChild(renderer.domElement);
 } catch (error) {
   window.__yemzyBootFailed?.("Stage: Creating WebGL graphics renderer\\n" + (error?.message || String(error)) + (error?.stack ? "\\n" + String(error.stack).slice(0,700) : ""));
   throw error;
 }
 setBootStage("Building the city environment");
-scene.add(new THREE.HemisphereLight("#dceaf2","#4b5548",1.55));
-const sun=new THREE.DirectionalLight("#fff0d3",1.8);sun.position.set(-34,55,28);scene.add(sun);
+scene.add(new THREE.HemisphereLight("#dceaf2","#343b32",1.35));
+const sun=new THREE.DirectionalLight("#fff0d3",2.15);sun.position.set(-34,55,28);
+if(renderer.shadowMap.enabled){sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-110;sun.shadow.camera.right=110;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;sun.shadow.bias=-0.00018;}
+scene.add(sun);
 buildLagosDistrict(scene);
 setBootStage("Creating city activity and buildings");
 const updateCityLife=createCityLife(scene);
