@@ -2,6 +2,9 @@ name: YEMZY CITY Netlify development preview
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - yemzy-development
 
 permissions:
   contents: read
