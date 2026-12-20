@@ -1,9 +1,6 @@
 name: YEMZY CITY development preview
 
 on:
-  push:
-    branches:
-      - yemzy-development
   workflow_dispatch:
 
 permissions:
