@@ -27,3 +27,15 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .mobile-pad .run-btn{width:auto;height:36px;padding:0 13px;font-size:9px}.mobile-pad .run-btn.active{background:#0f9d75}
 @media(min-width:800px){.mobile-pad{opacity:.5}.mobile-pad:hover{opacity:1}}
 @media(max-width:520px){.hud{padding:12px}.brand{top:12px;left:12px}.status{top:12px;right:12px}.tools{top:94px;right:12px}.hint{left:12px;bottom:12px;max-width:42%;line-height:1.5}.mobile-pad{right:12px;bottom:16px}}
+
+.district-note{font-size:8px;letter-spacing:.12em;color:#9de0c9}
+#interaction-hint{max-width:210px;color:#e1e8ee;font-size:9px;line-height:1.4;text-align:right;text-shadow:0 1px 7px #17202a}
+.tools #interact-btn{border-color:rgba(56,210,161,.75);background:rgba(8,66,55,.9);font-weight:800}
+.tools button{cursor:pointer;touch-action:manipulation}
+@media(max-width:520px){
+  .tools{top:112px;right:12px;max-width:170px}
+  .tools button{font-size:9px;padding:9px 10px}
+  #interaction-hint{max-width:160px;font-size:8px}
+  .brand strong{font-size:13px}
+  .district-note{font-size:7px}
+}
