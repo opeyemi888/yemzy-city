@@ -31,7 +31,7 @@ hud.className="hud";
 hud.innerHTML=`
   <div class="brand"><strong>YEMZY CITY</strong><span>DISTRICT 01 · LAGOS</span><span class="district-note">EXPANDED CITY FOUNDATION</span></div>
   <div class="status"><span id="clock-label">3:00 PM</span><span id="weather-label">CLEAR WEATHER</span><span id="people-label">CITY LIFE ACTIVE</span></div>
-  <div class="tools"><button id="time-btn">TIME: AFTERNOON</button><button id="weather-btn">WEATHER: CLEAR</button><button id="interact-btn">FIND ENTRANCE</button><span id="interaction-hint">Approach a marked building entrance</span></div>
+  <div class="tools"><button id="time-btn">TIME: AFTERNOON</button><button id="weather-btn">WEATHER: CLEAR</button><button id="quit-btn">QUIT GAME</button><button id="interact-btn">FIND ENTRANCE</button><span id="interaction-hint">Approach a marked building entrance</span></div>
   <div class="hint">WASD / ARROWS · DRAG TO LOOK · SHIFT TO RUN · E TO ENTER / EXIT</div>
   <div class="mobile-pad">
     <button data-move="forward" aria-label="Move forward">▲</button>
@@ -45,6 +45,12 @@ const musicPlayer=createMusicPlayer(hud.querySelector(".tools"), true, enabled =
 const timeBtn=hud.querySelector("#time-btn"),weatherBtn=hud.querySelector("#weather-btn");
 const clockLabel=hud.querySelector("#clock-label"),weatherLabel=hud.querySelector("#weather-label");
 const interactBtn=hud.querySelector("#interact-btn"),interactionHint=hud.querySelector("#interaction-hint");
+hud.querySelector("#quit-btn").addEventListener("click",()=>{
+  if(activeProfile)saveLastPosition(activeProfile,player.position);
+  musicPlayer.pause();
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  window.location.reload();
+});
 const weatherOptions=["Clear","Rain","Snow"];let weatherIndex=0,hour=15;
 weatherBtn.addEventListener("click",()=>{
   weatherIndex=(weatherIndex+1)%weatherOptions.length;
