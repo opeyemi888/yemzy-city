@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import "./style.css";
-import { buildLagosDistrict, createWeatherParticles, createCityLife, isBlockedPosition, isBlockedPosition } from "./world.js";
+import { buildLagosDistrict, createWeatherParticles, createCityLife, isBlockedPosition } from "./world.js";
 import { createPlayer, animatePlayer } from "./player.js";
 import { createEnterableBuildings } from "./buildings.js";
 import { createOnboarding, saveLastPosition, playWelcomeNarration } from "./onboarding.js";
