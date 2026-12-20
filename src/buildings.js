@@ -89,6 +89,7 @@ function createInterior(scene,opts){
 
 export function createEnterableBuildings(scene){
   const entries=[
+    {x:0,z:12,name:"Welcome House",type:"welcome"},
     {x:15,z:18,name:"Yemzy Market",type:"shop"},
     {x:-20,z:-18,name:"City Residence",type:"home"}
   ];
