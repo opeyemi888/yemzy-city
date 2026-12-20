@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import "./style.css";
+import { buildLagosDistrict, createWeatherParticles } from "./world.js";
 
 const root = document.querySelector("#game");
 const loading = document.querySelector("#loading");
@@ -14,13 +15,14 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   500
 );
-camera.position.set(0, 5, 12);
+camera.position.set(0, 7, 34);
+camera.lookAt(0, 3, 0);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: false,
   powerPreference: "low-power"
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 root.appendChild(renderer.domElement);
@@ -32,26 +34,39 @@ const sunLight = new THREE.DirectionalLight("#fff1d6", 2);
 sunLight.position.set(-20, 35, 15);
 scene.add(sunLight);
 
-// Temporary ground placeholder. District 01 will replace this scene.
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(200, 200),
-  new THREE.MeshStandardMaterial({ color: "#65745b", roughness: 1 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.05;
-scene.add(ground);
+buildLagosDistrict(scene);
+const rain = createWeatherParticles(scene);
+
+const clock = new THREE.Clock();
+let elapsed = 0;
 
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
 });
 
 loading?.remove();
 
 function animate() {
   requestAnimationFrame(animate);
+  const delta = Math.min(clock.getDelta(), 0.05);
+  elapsed += delta;
+
+  // Gentle lighting shift preview; the complete clock/weather controls come next.
+  const daylight = 0.72 + Math.sin(elapsed * 0.035) * 0.18;
+  hemisphereLight.intensity = daylight * 1.8;
+  sunLight.intensity = daylight * 2;
+
+  const positions = rain.geometry.attributes.position;
+  for (let i = 0; i < positions.count; i += 1) {
+    let y = positions.getY(i) - delta * 18;
+    if (y < 0) y = 28;
+    positions.setY(i, y);
+  }
+  positions.needsUpdate = true;
+
   renderer.render(scene, camera);
 }
 
