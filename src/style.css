@@ -2,7 +2,19 @@
 html,body,#game{width:100%;height:100%;margin:0;overflow:hidden}
 body{background:#101923;color:#f5f7fa;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#loading{position:absolute;inset:0;display:grid;place-items:center;color:#e7edf3;background:#101923;z-index:10}
+#loading{position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#f5f7fa;background:radial-gradient(ellipse at 50% 38%,#243c50 0%,#101923 62%,#090f17 100%);z-index:10;transition:opacity .45s ease,visibility .45s ease}
+.loading-panel{width:min(440px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.loading-kicker{margin:0;color:#9fb2c4;font-size:10px;letter-spacing:.34em}
+.loading-panel h1{margin:0;font-size:clamp(32px,9vw,54px);font-weight:850;letter-spacing:.13em}
+.loading-tagline{margin:0 0 22px;color:#aab9c7;font-size:9px;letter-spacing:.2em}
+.loading-track{width:min(300px,85%);height:4px;overflow:hidden;border-radius:20px;background:#334455}
+.loading-track span{display:block;width:38%;height:100%;border-radius:20px;background:#10b981;animation:loading-sweep 1.25s ease-in-out infinite}
+#loading-message{margin:2px 0;color:#c5d0da;font-size:12px;letter-spacing:.06em}
+#enter-city{width:min(300px,85%);min-height:48px;margin-top:8px;border:1px solid #36c99c;border-radius:8px;background:#0f9d75;color:#fff;font-weight:800;font-size:12px;letter-spacing:.16em;cursor:pointer;transition:transform .2s,background .2s}
+#enter-city:disabled{background:#26394a;border-color:#425568;color:#9aa9b7;cursor:wait}
+#enter-city:not(:disabled):active{transform:scale(.98)}
+#loading.leaving{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes loading-sweep{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
 .hud{position:absolute;inset:0;pointer-events:none;padding:18px}
 .brand{position:absolute;top:18px;left:18px;display:flex;flex-direction:column;gap:3px;text-shadow:0 1px 8px #17202a}
 .brand strong{font-size:15px;letter-spacing:.16em}.brand span,.hint{font-size:9px;letter-spacing:.14em;color:#e0e8ee}
