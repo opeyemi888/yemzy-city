@@ -26,7 +26,7 @@ function createShell(scene,{x,z,name,type}) {
   const window=addBox(shell,0,1.1,5.1,2.0,2.4,0.12,glass);
   addBox(shell,0,5.9,5.23,4.4,0.08,0.12,frame);
   const sign=addBox(shell,0,6.35,5.24,4.5,0.42,0.12,mat(type==="shop"?"#0f765f":"#183b57"));
-  const signText=type==="shop"?"YEMZY MARKET":"CITY RESIDENCES";
+  const signText=type==="shop"?"YEMZY MARKET":type==="welcome"?"WELCOME HOUSE":"CITY RESIDENCES";
   // Exterior details.
   for(let floor=1;floor<=2;floor++) for(const side of [-1,1]){
     const win=addBox(shell,side*3.15,1.1+floor*1.65,-5.08,1.5,1.05,0.12,glass);
@@ -47,7 +47,28 @@ function createInterior(scene,opts){
   const lamp=new THREE.PointLight("#ffe0ad",1.1,18); lamp.position.set(0,2.65,0); room.add(lamp);
   const fixture=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.42,0.12,12),mat("#f0d9a7"));
   fixture.position.set(0,2.75,0); room.add(fixture);
-  if(opts.type==="shop"){
+  if(opts.type==="welcome"){
+    const windowGlass=mat("#6f9db0",0.2), frame=mat("#d7e0e2",0.45);
+    addBox(room,0,1.45,-4.58,7.6,1.45,0.12,windowGlass);
+    addBox(room,0,2.22,-4.48,7.9,0.1,0.16,frame);
+    addBox(room,0,0.72,-4.48,7.9,0.1,0.16,frame);
+    addBox(room,-3.82,1.45,-4.48,0.1,1.65,0.16,frame);
+    addBox(room,3.82,1.45,-4.48,0.1,1.65,0.16,frame);
+    // Reception desk and welcome seating.
+    addBox(room,0,0.48,2.8,3.5,0.95,0.85,wood);
+    addBox(room,0,1.0,2.8,3.55,0.12,0.9,dark);
+    addBox(room,-2.6,0.35,-0.6,2.8,0.7,1.15,wood);
+    addBox(room,-2.6,0.78,-0.6,2.7,0.18,1.05,fabric);
+    addBox(room,-2.6,1.05,-0.95,2.4,0.5,0.2,fabric);
+    addBox(room,2.55,0.35,-0.45,2.5,0.7,1.1,wood);
+    addBox(room,2.55,0.78,-0.45,2.4,0.18,1.0,fabric);
+    addBox(room,0,0.22,0.6,1.7,0.18,1.2,wood);
+    // Decorative staircase rising along the right wall to suggest the upper floor.
+    for(let step=0;step<7;step++){
+      addBox(room,4.35-step*0.48,0.18+step*0.34,2.0-step*0.36,1.35,0.18,1.25,wood);
+    }
+    addBox(room,3.15,2.42,0.0,0.12,0.12,4.0,dark);
+  } else if(opts.type==="shop"){
     addBox(room,-3.6,0.55,-2.7,3.2,1.1,0.9,wood);
     addBox(room,2.9,0.55,-2.7,3.8,1.1,0.9,wood);
     for(let level=0;level<3;level++){
@@ -109,11 +130,20 @@ export function createEnterableBuildings(scene){
     const item=nearest(position);
     return item?"ENTER "+item.name.toUpperCase():"NO NEARBY ENTRANCE";
   }
+  function enterWelcomeHouse(player){
+    const item=items.find(entry=>entry.type==="welcome");
+    if(!item)return false;
+    item.shell.visible=false;
+    item.interior.visible=true;
+    player.position.set(item.x,0,item.z+1.1);
+    inside=item;
+    return true;
+  }
   function isInside(){return Boolean(inside);}
   function constrain(player){
     if(!inside) return;
     player.position.x=THREE.MathUtils.clamp(player.position.x,inside.x-4.8,inside.x+4.8);
     player.position.z=THREE.MathUtils.clamp(player.position.z,inside.z-3.8,inside.z+4.1);
   }
-  return {interact,getPrompt,isInside,constrain};
+  return {interact,getPrompt,isInside,constrain,enterWelcomeHouse};
 }
