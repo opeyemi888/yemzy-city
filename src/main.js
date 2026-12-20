@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import "./style.css";
 import { buildLagosDistrict, createWeatherParticles, createCityLife, isBlockedPosition } from "./world.js";
 import { createPlayer, animatePlayer } from "./player.js";
@@ -11,8 +13,9 @@ setBootStage("Preparing the 3D scene");
 const root=document.querySelector("#game");
 const loading=document.querySelector("#loading");
 const scene=new THREE.Scene();
-scene.background=new THREE.Color("#91b5ca");
-scene.fog=new THREE.Fog("#91b5ca",70,260);
+scene.background=new THREE.Color("#a8c2d0");
+scene.fog=new THREE.Fog("#a8c2d0",62,245);
+scene.environmentIntensity=0.82;
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,650);
 let renderer;
 setBootStage("Creating WebGL graphics renderer");
@@ -33,8 +36,27 @@ try {
   throw error;
 }
 setBootStage("Building the city environment");
-scene.add(new THREE.HemisphereLight("#dceaf2","#343b32",1.35));
-const sun=new THREE.DirectionalLight("#fff0d3",2.15);sun.position.set(-34,55,28);
+// Give physically based materials a real reflection environment immediately,
+// then replace the lightweight fallback with a 1K African-city sunset HDRI.
+const pmremGenerator=new THREE.PMREMGenerator(renderer);
+pmremGenerator.compileEquirectangularShader();
+const fallbackEnvironment=new RoomEnvironment(renderer);
+scene.environment=pmremGenerator.fromScene(fallbackEnvironment).texture;
+fallbackEnvironment.dispose();
+new RGBELoader().setDataType(THREE.HalfFloatType).load(
+  "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/sunset_jhbcentral_1k.hdr",
+  hdrTexture=>{
+    hdrTexture.mapping=THREE.EquirectangularReflectionMapping;
+    scene.environment=pmremGenerator.fromEquirectangular(hdrTexture).texture;
+    hdrTexture.dispose();
+    pmremGenerator.dispose();
+  },
+  undefined,
+  ()=>{pmremGenerator.dispose();console.warn("YEMZY CITY: HDRI unavailable; using generated reflection environment.");}
+);
+const hemisphere=new THREE.HemisphereLight("#c9d9e7","#514638",0.92);
+scene.add(hemisphere);
+const sun=new THREE.DirectionalLight("#fff0d3",2.55);sun.position.set(-34,58,28);
 if(renderer.shadowMap.enabled){sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-110;sun.shadow.camera.right=110;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;sun.shadow.bias=-0.00018;}
 scene.add(sun);
 buildLagosDistrict(scene);
@@ -163,11 +185,12 @@ function animate(){
   camera.position.lerp(target,1-Math.pow(0.001,dt));
   camera.lookAt(player.position.x,buildings.isInside()?1.35:1.1,player.position.z);
   const night=hour>=20||hour<5,evening=hour>=17&&hour<20,morning=hour>=5&&hour<11;
-  scene.background.set(buildings.isInside()?"#453f38":night?"#101a2c":evening?"#b87958":morning?"#a9c7d5":"#91b5ca");
+  scene.background.set(buildings.isInside()?"#453f38":night?"#101a2c":evening?"#c58b6d":morning?"#b5c8d2":"#a8c2d0");
   scene.fog.color.copy(scene.background);
   scene.fog.near=night?45:70;scene.fog.far=night?180:260;
-  scene.children.find(o=>o.isHemisphereLight).intensity=night?0.42:evening?0.9:1.55;
-  sun.intensity=night?0.12:evening?0.65:1.8;
+  hemisphere.intensity=night?0.28:evening?0.68:morning?0.88:0.98;
+  sun.color.set(night?"#8ea8d6":evening?"#ffb978":morning?"#ffd5a2":"#fff3df");
+  sun.intensity=night?0.08:evening?1.18:morning?2.05:2.35;
   const pos=rain.geometry.attributes.position;
   for(let i=0;i<pos.count;i++){
     let y=pos.getY(i)-dt*(weatherLabel.textContent.startsWith("SNOW")?2.2:19);
