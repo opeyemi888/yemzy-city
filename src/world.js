@@ -1,6 +1,29 @@
 import * as THREE from "three";
 
 const mat=(color,roughness=0.88)=>new THREE.MeshStandardMaterial({color,roughness});
+
+// Lightweight, repeatable surface grain: adds material variation without large image downloads.
+function makeNoiseTexture(seed=1){
+  const size=128,data=new Uint8Array(size*size*4);
+  let state=seed>>>0;
+  for(let i=0;i<size*size;i++){
+    state=(state*1664525+1013904223)>>>0;
+    const value=214+Math.floor((state/4294967296)*42);
+    const offset=i*4;
+    data[offset]=value;data[offset+1]=value;data[offset+2]=value;data[offset+3]=255;
+  }
+  const texture=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);
+  texture.wrapS=THREE.RepeatWrapping;texture.wrapT=THREE.RepeatWrapping;
+  texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps=true;texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;
+  return texture;
+}
+const facadeGrain=makeNoiseTexture(17),roadGrain=makeNoiseTexture(31);
+const sidewalkGrain=makeNoiseTexture(53),groundGrain=makeNoiseTexture(79);
+function texturedMat(color,texture,roughness,repeatX=1,repeatY=1){
+  const map=texture.clone();map.repeat.set(repeatX,repeatY);map.needsUpdate=true;
+  return new THREE.MeshStandardMaterial({color,roughness,map});
+}
 const solidBuildingFootprints=[];
 function box(scene,x,y,z,w,h,d,material){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
@@ -8,7 +31,7 @@ function box(scene,x,y,z,w,h,d,material){
 }
 function building(scene,x,z,w,d,h,color,glass=false){
   solidBuildingFootprints.push({x,z,halfW:w/2+0.65,halfD:d/2+0.65});
-  const wall=mat(color,glass?0.38:0.9);
+  const wall=texturedMat(color,facadeGrain,glass?0.38:0.9,Math.max(1,w/5),Math.max(1,h/5));
   box(scene,x,0,z,w,h,d,wall);
   box(scene,x,h,z,w+0.35,0.25,d+0.35,mat("#4c5962"));
   const windowMat=mat(glass?"#243d50":"#46545a",0.35);
@@ -61,7 +84,7 @@ function makePedestrian(x,z,index){
 
 export function buildLagosDistrict(scene){
   solidBuildingFootprints.length=0;
-  const grass=mat("#68745d"),asphalt=mat("#343b40"),concrete=mat("#aaa79e"),lane=mat("#d9d3bd");
+  const grass=texturedMat("#68745d",groundGrain,0.98,18,12),asphalt=texturedMat("#343b40",roadGrain,0.96,24,2),concrete=texturedMat("#aaa79e",sidewalkGrain,0.95,18,2),lane=mat("#d9d3bd");
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(280,190),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-0.1;scene.add(ground);
   // Three broad east-west roads and two cross-city connectors create a walkable district grid.
   for(const z of [-30,0,30]){
