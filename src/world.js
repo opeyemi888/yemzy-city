@@ -1,11 +1,13 @@
 import * as THREE from "three";
 
 const mat=(color,roughness=0.88)=>new THREE.MeshStandardMaterial({color,roughness});
+const solidBuildingFootprints=[];
 function box(scene,x,y,z,w,h,d,material){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
   mesh.position.set(x,y+h/2,z); scene.add(mesh); return mesh;
 }
 function building(scene,x,z,w,d,h,color,glass=false){
+  solidBuildingFootprints.push({x,z,halfW:w/2+0.65,halfD:d/2+0.65});
   const wall=mat(color,glass?0.38:0.9);
   box(scene,x,0,z,w,h,d,wall);
   box(scene,x,h,z,w+0.35,0.25,d+0.35,mat("#4c5962"));
@@ -58,6 +60,7 @@ function makePedestrian(x,z,index){
 }
 
 export function buildLagosDistrict(scene){
+  solidBuildingFootprints.length=0;
   const grass=mat("#68745d"),asphalt=mat("#343b40"),concrete=mat("#aaa79e"),lane=mat("#d9d3bd");
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(280,190),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-0.1;scene.add(ground);
   // Three broad east-west roads and two cross-city connectors create a walkable district grid.
@@ -133,4 +136,10 @@ export function createWeatherParticles(scene){
   const geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
   const points=new THREE.Points(geometry,new THREE.PointsMaterial({color:"#c9dce8",size:0.11,transparent:true,opacity:0}));
   scene.add(points);return points;
+}
+
+export function isBlockedPosition(x,z,radius=0.55){
+  return solidBuildingFootprints.some(box =>
+    Math.abs(x-box.x)<box.halfW+radius && Math.abs(z-box.z)<box.halfD+radius
+  );
 }
