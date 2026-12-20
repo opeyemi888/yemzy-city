@@ -29,7 +29,10 @@ export function createMusicPlayer(parent, initiallyEnabled = true, onPreferenceC
     const attempt = audio.play();
     if (attempt?.catch) attempt.catch(() => { button.textContent = "TAP TO PLAY MUSIC"; });
   }
-  audio.addEventListener("canplay", () => { ready = true; label(); });
+  audio.addEventListener("canplay", () => {
+    ready = true; label();
+    if(started && enabled && audio.paused) startTrack();
+  });
   audio.addEventListener("error", () => { ready = false; label(); });
   audio.addEventListener("ended", () => {
     index = (index + 1) % TRACKS.length;
