@@ -63,7 +63,7 @@ export function createOnboarding({ onEnter }) {
   overlay.querySelector("#profile-enter").addEventListener("click", () => {
     const playerName = name.value.trim();
     if (!playerName) { note.textContent = "Please enter a player name first."; name.focus(); return; }
-    const profile = { name: playerName, gender, skin, isNew: !existing, lastPosition: existing?.lastPosition || { x: 0, y: 0, z: 5 }, musicEnabled: existing?.musicEnabled ?? true };
+    const profile = { name: playerName, gender, skin, isNew: !existing, lastPosition: existing?.lastPosition || { x: 0, y: 0, z: 5 } };
     savePlayerProfile(profile);
     overlay.remove();
     onEnter(profile);
@@ -75,16 +75,4 @@ export function createOnboarding({ onEnter }) {
 export function saveLastPosition(profile, position) {
   profile.lastPosition = { x: Number(position.x.toFixed(2)), y: 0, z: Number(position.z.toFixed(2)) };
   savePlayerProfile(profile);
-}
-
-export function playWelcomeNarration(name) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const message = new SpeechSynthesisUtterance(
-    `Welcome to YEMZY CITY, ${name}. A city of opportunities, ambition and endless possibilities. Here, your journey is yours to create. Explore the streets, meet new people, build relationships, discover new places and make your mark. This is your world. This is your city. Welcome home.`
-  );
-  message.rate = 0.94;
-  message.pitch = 1;
-  message.volume = 0.9;
-  window.speechSynthesis.speak(message);
 }
