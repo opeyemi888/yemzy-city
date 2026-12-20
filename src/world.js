@@ -90,41 +90,90 @@ function addMetropolitanStreetDetails(scene){
 }
 function building(scene,x,z,w,d,h,color,glass=false){
   solidBuildingFootprints.push({x,z,halfW:w/2+0.65,halfD:d/2+0.65});
-  const wall=texturedMat(color,facadeGrain,glass?0.38:0.9,Math.max(1,w/5),Math.max(1,h/5));
-  box(scene,x,0,z,w,h,d,wall);
-  box(scene,x,h,z,w+0.35,0.25,d+0.35,mat("#4c5962"));
-  const windowMat=mat(glass?"#243d50":"#46545a",0.35);
-  const rows=Math.min(18,Math.floor(h/2.4)),cols=Math.min(6,Math.max(2,Math.floor(w/3.2)));
-  const winW=Math.min(0.9,w/(cols+1));
-  const windows=new THREE.InstancedMesh(new THREE.BoxGeometry(winW,1.1,0.055),windowMat,rows*cols);
-  const dummy=new THREE.Object3D(); let index=0;
-  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
-    const wx=x-w*0.42+c*(w*0.84/Math.max(1,cols-1));
-    dummy.position.set(wx,1.75+r*2.25,z+d/2+0.035); dummy.updateMatrix(); windows.setMatrixAt(index++,dummy.matrix);
+  const floors=Math.max(3,Math.floor(h/3.15));
+  const floorH=h/floors;
+  const base=new THREE.MeshStandardMaterial({color,roughness:0.82});
+  const darkStone=mat("#343c42",0.76),metal=mat("#424d55",0.48);
+  const glassMat=new THREE.MeshStandardMaterial({color:glass?"#8da9b7":"#536a75",metalness:0.32,roughness:0.22});
+  const wall=box(scene,x,0,z,w,h,d,base);
+  // A darker, substantial ground-floor plinth gives each block a believable street-level base.
+  box(scene,x,0,z,w+0.18,Math.min(1.1,floorH*0.38),d+0.18,darkStone);
+  // Recessed-looking window bays, repeated consistently by floor.
+  const cols=Math.max(2,Math.floor(w/2.55));
+  const winW=Math.min(1.22,w/(cols+1)*0.72),winH=Math.min(1.72,floorH*0.62);
+  const windows=new THREE.InstancedMesh(new THREE.BoxGeometry(winW,winH,0.075),glassMat,floors*cols);
+  const frames=new THREE.InstancedMesh(new THREE.BoxGeometry(winW+0.16,winH+0.16,0.09),metal,floors*cols);
+  const dummy=new THREE.Object3D();let index=0;
+  for(let floor=0;floor<floors;floor++){
+    const cy=0.72+floor*floorH+floorH*0.5;
+    for(let c=0;c<cols;c++){
+      const wx=x-w*0.39+c*(w*0.78/Math.max(1,cols-1));
+      dummy.position.set(wx,cy,z+d/2+0.045);dummy.updateMatrix();frames.setMatrixAt(index,dummy.matrix);
+      dummy.position.z+=0.055;dummy.scale.set(1,1,1);dummy.updateMatrix();windows.setMatrixAt(index,dummy.matrix);index++;
+    }
   }
-  windows.instanceMatrix.needsUpdate=true; scene.add(windows);
-  const trim=mat(glass?"#aebdc4":"#d7cbb7",0.72);
-  box(scene,x,0.25,z+d/2+0.11,w*0.82,0.22,0.18,trim);
-  box(scene,x,h-0.22,z+d/2+0.11,w*0.92,0.18,0.18,trim);
+  frames.instanceMatrix.needsUpdate=true;windows.instanceMatrix.needsUpdate=true;scene.add(frames,windows);
+  // Continuous floor slabs and vertical facade piers break up the blank box silhouette.
+  const slab=mat("#b8b2a6",0.8);
+  for(let floor=1;floor<floors;floor++){
+    const y=floor*floorH;
+    box(scene,x,y,z,w+0.28,0.13,d+0.28,slab);
+  }
+  for(let c=0;c<=cols;c++){
+    const px=x-w*0.46+c*(w*0.92/cols);
+    box(scene,px,0.5,z+d/2+0.12,0.13,h-0.8,0.16,slab);
+  }
+  // Alternate balconies on mid-rise blocks; instancing keeps window-heavy towers inexpensive.
+  if(h>13&&w>10){
+    const balconyMat=mat("#68757a",0.68);
+    for(let floor=1;floor<floors;floor+=2){
+      for(let c=0;c<cols;c+=2){
+        const bx=x-w*0.39+c*(w*0.78/Math.max(1,cols-1));
+        box(scene,bx,floor*floorH+0.18,z+d/2+0.48,Math.min(1.65,winW+0.35),0.12,0.82,balconyMat);
+        box(scene,bx,floor*floorH+0.62,z+d/2+0.84,Math.min(1.65,winW+0.35),0.055,0.055,metal);
+      }
+    }
+  }
+  // Roof parapet, rooftop service core and occasional equipment.
+  const roof=mat(glass?"#56656d":"#77746c",0.78);
+  box(scene,x,h,z,w+0.42,0.38,d+0.42,roof);
+  box(scene,x+w*0.2,h+0.32,z-d*0.12,w*0.24,0.58,d*0.28,darkStone);
   if(h>28){
-    for(let level=5;level<h;level+=5)box(scene,x,level,z+d/2+0.09,w*0.96,0.09,0.12,trim);
-    for(let fin=-1;fin<=1;fin++)box(scene,x+fin*w*0.32,0.4,z+d/2+0.12,0.12,h-0.8,0.16,trim);
+    for(const side of [-1,1]){
+      box(scene,x+side*w*0.49,h+0.42,z,0.16,0.7,d+0.2,metal);
+    }
   }
 }
 function tree(scene,x,z,s=1){
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.13*s,0.2*s,2*s,7),mat("#59412e"));
-  trunk.position.set(x,s,z);scene.add(trunk);
-  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.05*s,8,7),mat("#416447"));
-  crown.position.set(x,2.35*s,z);scene.add(crown);
+  const bark=new THREE.MeshStandardMaterial({color:"#514033",roughness:0.96});
+  const leaves=[mat("#304d37",0.98),mat("#3d6242",0.98),mat("#52734a",0.98)];
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.12*s,0.24*s,2.8*s,9),bark);
+  trunk.position.set(x,1.4*s,z);scene.add(trunk);
+  // Layered, offset foliage clusters avoid the single-ball cartoon tree silhouette.
+  const clusters=[[-0.52,2.65,-0.12,0.92], [0.45,2.82,0.08,0.86], [0,3.38,0,0.98], [0.12,2.45,0.48,0.72]];
+  clusters.forEach(([ox,oy,oz,r],i)=>{
+    const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(r*s,2),leaves[i%leaves.length]);
+    crown.scale.set(1.08,0.92,0.96);crown.position.set(x+ox*s,oy*s,z+oz*s);scene.add(crown);
+  });
 }
 function makeCar(color,x,z,direction){
   const group=new THREE.Group();
-  const body=new THREE.Mesh(new THREE.BoxGeometry(3.8,0.85,1.75),mat(color,0.42));body.position.y=0.75;group.add(body);
-  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.8,1.5),mat("#9bb5c3",0.28));cabin.position.set(-0.15,1.48,0);group.add(cabin);
-  const wheels=[],wheelMat=mat("#171b20");
-  for(const wx of [-1.25,1.25])for(const wz of [-0.88,0.88]){
-    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.38,0.2,9),wheelMat);
-    wheel.rotation.x=Math.PI/2;wheel.position.set(wx,0.42,wz);group.add(wheel);wheels.push(wheel);
+  const paint=new THREE.MeshStandardMaterial({color,metalness:0.48,roughness:0.28});
+  const glass=new THREE.MeshStandardMaterial({color:"#263c49",metalness:0.3,roughness:0.16});
+  const rubber=mat("#17191b",0.94),rim=mat("#aeb7bb",0.32);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(4.1,0.72,1.82),paint);body.position.y=0.78;group.add(body);
+  const hood=new THREE.Mesh(new THREE.BoxGeometry(1.12,0.22,1.76),paint);hood.position.set(1.38,1.12,0);group.add(hood);
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.12,0.78,1.56),glass);cabin.position.set(-0.28,1.43,0);group.add(cabin);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(1.42,0.12,1.5),paint);roof.position.set(-0.28,1.84,0);group.add(roof);
+  const bumperMat=mat("#343a3e",0.58);
+  for(const side of [-1,1]){
+    const lamp=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.2,0.34),mat(side===1?"#f3e8c8":"#a8322d",0.28));
+    lamp.position.set(2.08,0.83,side*0.55);group.add(lamp);
+  }
+  const wheels=[],wheelGeo=new THREE.CylinderGeometry(0.39,0.39,0.24,16);
+  for(const wx of [-1.28,1.28])for(const wz of [-0.91,0.91]){
+    const wheel=new THREE.Mesh(wheelGeo,rubber);wheel.rotation.x=Math.PI/2;wheel.position.set(wx,0.43,wz);group.add(wheel);wheels.push(wheel);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.255,12),rim);hub.rotation.x=Math.PI/2;hub.position.copy(wheel.position);group.add(hub);
   }
   group.position.set(x,0,z);group.userData={direction,wheels};return group;
 }
