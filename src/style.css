@@ -1,35 +1,18 @@
-* {
-  box-sizing: border-box;
-}
-
-html,
-body,
-#game {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-}
-
-body {
-  background: #101923;
-  color: #f5f7fa;
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-
-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-#loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: #e7edf3;
-  letter-spacing: 0.08em;
-  font-size: 0.9rem;
-  background: #101923;
-}
+* { box-sizing: border-box; }
+html, body, #game { width:100%; height:100%; margin:0; overflow:hidden; }
+body { background:#101923; color:#f5f7fa; font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+canvas { display:block; width:100%; height:100%; touch-action:none; }
+#loading { position:absolute; inset:0; display:grid; place-items:center; color:#e7edf3; background:#101923; z-index:10; }
+.hud { position:absolute; inset:0; pointer-events:none; padding:18px; }
+.brand { position:absolute; top:18px; left:18px; display:flex; flex-direction:column; gap:3px; text-shadow:0 1px 8px #17202a; }
+.brand strong { font-size:15px; letter-spacing:.16em; }
+.brand span,.hint { font-size:9px; letter-spacing:.14em; color:#e0e8ee; }
+.status { position:absolute; top:18px; right:18px; display:flex; flex-direction:column; align-items:flex-end; gap:5px; font-size:11px; letter-spacing:.1em; text-shadow:0 1px 8px #17202a; }
+.tools { position:absolute; top:76px; right:18px; display:flex; flex-direction:column; gap:8px; pointer-events:auto; }
+.tools button,.mobile-pad button { color:#fff; background:rgba(12,25,38,.78); border:1px solid rgba(255,255,255,.35); border-radius:10px; padding:10px 13px; font:600 10px inherit; letter-spacing:.08em; backdrop-filter:blur(8px); }
+.hint { position:absolute; left:18px; bottom:18px; }
+.mobile-pad { position:absolute; right:18px; bottom:24px; display:flex; flex-direction:column; align-items:center; gap:5px; pointer-events:auto; }
+.mobile-pad div { display:flex; gap:5px; }
+.mobile-pad button { width:48px; height:44px; padding:0; font-size:17px; touch-action:none; }
+@media (min-width:800px) { .mobile-pad { opacity:.45; } }
+@media (max-width:520px) { .hud { padding:12px; } .brand { top:12px; left:12px; } .status { top:12px; right:12px; } .tools { top:66px; right:12px; } .hint { left:12px; bottom:12px; max-width:42%; line-height:1.5; } .mobile-pad { right:12px; bottom:18px; } }
