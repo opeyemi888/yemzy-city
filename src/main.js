@@ -1,0 +1,58 @@
+import * as THREE from "three";
+import "./style.css";
+
+const root = document.querySelector("#game");
+const loading = document.querySelector("#loading");
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#9bb7c8");
+scene.fog = new THREE.Fog("#9bb7c8", 35, 180);
+
+const camera = new THREE.PerspectiveCamera(
+  60,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  500
+);
+camera.position.set(0, 5, 12);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: false,
+  powerPreference: "low-power"
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+root.appendChild(renderer.domElement);
+
+const hemisphereLight = new THREE.HemisphereLight("#dceaf2", "#52604e", 1.8);
+scene.add(hemisphereLight);
+
+const sunLight = new THREE.DirectionalLight("#fff1d6", 2);
+sunLight.position.set(-20, 35, 15);
+scene.add(sunLight);
+
+// Temporary ground placeholder. District 01 will replace this scene.
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(200, 200),
+  new THREE.MeshStandardMaterial({ color: "#65745b", roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.05;
+scene.add(ground);
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+});
+
+loading?.remove();
+
+function animate() {
+  requestAnimationFrame(animate);
+  renderer.render(scene, camera);
+}
+
+animate();
