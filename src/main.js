@@ -1,155 +1,153 @@
 import * as THREE from "three";
 import "./style.css";
-import { buildLagosDistrict, createWeatherParticles } from "./world.js";
+import { buildLagosDistrict, createWeatherParticles, createCityLife } from "./world.js";
 
-const root = document.querySelector("#game");
-const loading = document.querySelector("#loading");
-const scene = new THREE.Scene();
-scene.background = new THREE.Color("#91b5ca");
-scene.fog = new THREE.Fog("#91b5ca", 45, 190);
-
-const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 500);
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "low-power" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.2));
-renderer.setSize(innerWidth, innerHeight);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
+const root=document.querySelector("#game");
+const loading=document.querySelector("#loading");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color("#91b5ca");
+scene.fog=new THREE.Fog("#91b5ca",55,205);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"low-power"});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 root.appendChild(renderer.domElement);
-
-const hemi = new THREE.HemisphereLight("#dceaf2", "#4b5548", 1.55);
-scene.add(hemi);
-const sun = new THREE.DirectionalLight("#fff0d3", 1.8);
-sun.position.set(-24, 38, 16);
-scene.add(sun);
-
+scene.add(new THREE.HemisphereLight("#dceaf2","#4b5548",1.55));
+const sun=new THREE.DirectionalLight("#fff0d3",1.8); sun.position.set(-24,38,16); scene.add(sun);
 buildLagosDistrict(scene);
-const rain = createWeatherParticles(scene);
-rain.material.opacity = 0;
+const updateCityLife=createCityLife(scene);
+const rain=createWeatherParticles(scene);
 
-const player = new THREE.Group();
-const bodyMat = new THREE.MeshStandardMaterial({ color: "#263b52", roughness: 0.8 });
-const skinMat = new THREE.MeshStandardMaterial({ color: "#8e5b3d", roughness: 0.9 });
-const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.48, 0.85, 3, 7), bodyMat);
-body.position.y = 1.05;
-player.add(body);
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), skinMat);
-head.position.y = 2.05;
-player.add(head);
-const legMat = new THREE.MeshStandardMaterial({ color: "#202832" });
-for (const x of [-0.2, 0.2]) {
-  const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.55, 2, 6), legMat);
-  leg.position.set(x, 0.34, 0);
-  player.add(leg);
+function makePlayer() {
+  const player=new THREE.Group();
+  const skin=new THREE.MeshStandardMaterial({color:"#805638",roughness:0.9});
+  const shirt=new THREE.MeshStandardMaterial({color:"#183d5b",roughness:0.85});
+  const trousers=new THREE.MeshStandardMaterial({color:"#202a35",roughness:0.9});
+  const shoe=new THREE.MeshStandardMaterial({color:"#15191e"});
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.31,0.62,4,8),shirt);
+  torso.position.y=1.35; player.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.235,12,10),skin);
+  head.position.y=2.13; player.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(0.24,10,7,0,Math.PI*2,0,Math.PI*0.48),new THREE.MeshStandardMaterial({color:"#171513"}));
+  hair.position.y=2.22; player.add(hair);
+  const legs=[],arms=[];
+  for(const side of [-1,1]) {
+    const leg=new THREE.Group(); leg.position.set(side*0.16,0.76,0);
+    const upper=new THREE.Mesh(new THREE.CapsuleGeometry(0.13,0.42,3,7),trousers); upper.position.y=-0.22; leg.add(upper);
+    const foot=new THREE.Mesh(new THREE.BoxGeometry(0.23,0.12,0.38),shoe); foot.position.set(0,-0.55,0.08); leg.add(foot);
+    player.add(leg); legs.push(leg);
+    const arm=new THREE.Group(); arm.position.set(side*0.38,1.68,0);
+    const limb=new THREE.Mesh(new THREE.CapsuleGeometry(0.095,0.48,3,6),shirt); limb.position.y=-0.28; arm.add(limb);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(0.095,7,6),skin); hand.position.y=-0.57; arm.add(hand);
+    player.add(arm); arms.push(arm);
+  }
+  player.userData={legs,arms};
+  return player;
 }
-player.position.set(0, 0, 5);
-scene.add(player);
+const player=makePlayer(); player.position.set(0,0,5); scene.add(player);
 
-const keys = new Set();
-window.addEventListener("keydown", e => { keys.add(e.key.toLowerCase()); });
-window.addEventListener("keyup", e => { keys.delete(e.key.toLowerCase()); });
-
-let moveX = 0, moveZ = 0;
-let weather = "Clear";
-let hour = 15;
-const hud = document.createElement("section");
-hud.className = "hud";
-hud.innerHTML = `
+const hud=document.createElement("section");
+hud.className="hud";
+hud.innerHTML=`
   <div class="brand"><strong>YEMZY CITY</strong><span>DISTRICT 01 · LAGOS</span></div>
-  <div class="status"><span id="clock-label">3:00 PM</span><span id="weather-label">CLEAR WEATHER</span></div>
+  <div class="status"><span id="clock-label">3:00 PM</span><span id="weather-label">CLEAR WEATHER</span><span id="people-label">CITY LIFE ACTIVE</span></div>
   <div class="tools"><button id="time-btn">TIME: AFTERNOON</button><button id="weather-btn">WEATHER: CLEAR</button></div>
-  <div class="hint">WASD / ARROWS TO MOVE · DRAG TO LOOK</div>
+  <div class="hint">WASD / ARROWS · DRAG TO LOOK · SHIFT TO RUN</div>
   <div class="mobile-pad">
-    <button data-move="forward">▲</button>
-    <div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
+    <button data-move="forward" aria-label="Move forward">▲</button>
+    <div><button data-move="left" aria-label="Move left">◀</button><button data-move="back" aria-label="Move back">▼</button><button data-move="right" aria-label="Move right">▶</button></div>
+    <button id="run-btn" class="run-btn">HOLD TO RUN</button>
   </div>`;
 root.appendChild(hud);
-
-const timeBtn = hud.querySelector("#time-btn");
-const weatherBtn = hud.querySelector("#weather-btn");
-const clockLabel = hud.querySelector("#clock-label");
-const weatherLabel = hud.querySelector("#weather-label");
-const weatherOptions = ["Clear", "Rain", "Snow"];
-let weatherIndex = 0;
-weatherBtn.addEventListener("click", () => {
-  weatherIndex = (weatherIndex + 1) % weatherOptions.length;
-  weather = weatherOptions[weatherIndex];
-  weatherBtn.textContent = "WEATHER: " + weather.toUpperCase();
-  weatherLabel.textContent = weather.toUpperCase() + " WEATHER";
-  rain.material.opacity = weather === "Rain" ? 0.72 : weather === "Snow" ? 0.5 : 0;
-  rain.material.color.set(weather === "Snow" ? "#ffffff" : "#c9dce8");
-  rain.material.size = weather === "Snow" ? 0.22 : 0.11;
+const timeBtn=hud.querySelector("#time-btn"), weatherBtn=hud.querySelector("#weather-btn");
+const clockLabel=hud.querySelector("#clock-label"), weatherLabel=hud.querySelector("#weather-label");
+const weatherOptions=["Clear","Rain","Snow"]; let weatherIndex=0, hour=15;
+weatherBtn.addEventListener("click",()=>{
+  weatherIndex=(weatherIndex+1)%weatherOptions.length;
+  const weather=weatherOptions[weatherIndex];
+  weatherBtn.textContent="WEATHER: "+weather.toUpperCase();
+  weatherLabel.textContent=weather.toUpperCase()+" WEATHER";
+  rain.material.opacity=weather==="Rain"?0.65:weather==="Snow"?0.48:0;
+  rain.material.color.set(weather==="Snow"?"#ffffff":"#c9dce8");
+  rain.material.size=weather==="Snow"?0.2:0.1;
 });
-timeBtn.addEventListener("click", () => {
-  hour = (hour + 6) % 24;
-  const label = hour < 12 ? "MORNING" : hour < 17 ? "AFTERNOON" : hour < 20 ? "EVENING" : "NIGHT";
-  timeBtn.textContent = "TIME: " + label;
-  clockLabel.textContent = String(hour % 12 || 12) + ":00 " + (hour < 12 ? "AM" : "PM");
+timeBtn.addEventListener("click",()=>{
+  hour=(hour+6)%24;
+  const label=hour<12?"MORNING":hour<17?"AFTERNOON":hour<20?"EVENING":"NIGHT";
+  timeBtn.textContent="TIME: "+label;
+  clockLabel.textContent=String(hour%12||12)+":00 "+(hour<12?"AM":"PM");
 });
-
-const held = new Set();
-hud.querySelectorAll("[data-move]").forEach(button => {
-  const direction = button.dataset.move;
-  const down = e => { e.preventDefault(); held.add(direction); };
-  const up = e => { e.preventDefault(); held.delete(direction); };
-  button.addEventListener("pointerdown", down);
-  button.addEventListener("pointerup", up);
-  button.addEventListener("pointerleave", up);
-  button.addEventListener("pointercancel", up);
+const keys=new Set(),held=new Set();
+window.addEventListener("keydown",e=>keys.add(e.key.toLowerCase()));
+window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
+hud.querySelectorAll("[data-move]").forEach(button=>{
+  const dir=button.dataset.move;
+  const down=e=>{e.preventDefault();held.add(dir);};
+  const up=e=>{e.preventDefault();held.delete(dir);};
+  button.addEventListener("pointerdown",down); button.addEventListener("pointerup",up);
+  button.addEventListener("pointerleave",up); button.addEventListener("pointercancel",up);
 });
-
-let yaw = 0;
-let dragging = false;
-let lastX = 0;
-renderer.domElement.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; });
-window.addEventListener("pointerup", () => { dragging = false; });
-window.addEventListener("pointermove", e => {
-  if (!dragging) return;
-  yaw -= (e.clientX - lastX) * 0.004;
-  lastX = e.clientX;
+let running=false;
+const runBtn=hud.querySelector("#run-btn");
+runBtn.addEventListener("pointerdown",e=>{e.preventDefault();running=true;runBtn.classList.add("active");});
+const stopRun=()=>{running=false;runBtn.classList.remove("active");};
+runBtn.addEventListener("pointerup",stopRun); runBtn.addEventListener("pointerleave",stopRun); runBtn.addEventListener("pointercancel",stopRun);
+let yaw=0,dragging=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;});
+window.addEventListener("pointerup",()=>dragging=false);
+window.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  yaw-=(e.clientX-lastX)*0.004;
+  lastX=e.clientX; lastY=e.clientY;
 });
-
-const clock = new THREE.Clock();
-function animate() {
+const clock=new THREE.Clock();
+let elapsed=0;
+function animate(){
   requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.04);
-  const forward = keys.has("w") || keys.has("arrowup") || held.has("forward");
-  const back = keys.has("s") || keys.has("arrowdown") || held.has("back");
-  const left = keys.has("a") || keys.has("arrowleft") || held.has("left");
-  const right = keys.has("d") || keys.has("arrowright") || held.has("right");
-  let dx = (right ? 1 : 0) - (left ? 1 : 0);
-  let dz = (back ? 1 : 0) - (forward ? 1 : 0);
-  const length = Math.hypot(dx, dz);
-  if (length > 0) {
-    dx /= length; dz /= length;
-    const speed = 7 * dt;
-    player.position.x += (dx * Math.cos(yaw) + dz * Math.sin(yaw)) * speed;
-    player.position.z += (-dx * Math.sin(yaw) + dz * Math.cos(yaw)) * speed;
-    player.rotation.y = Math.atan2(dx, dz) + yaw;
+  const dt=Math.min(clock.getDelta(),0.04); elapsed+=dt;
+  const forward=keys.has("w")||keys.has("arrowup")||held.has("forward");
+  const back=keys.has("s")||keys.has("arrowdown")||held.has("back");
+  const left=keys.has("a")||keys.has("arrowleft")||held.has("left");
+  const right=keys.has("d")||keys.has("arrowright")||held.has("right");
+  const isRunning=running||keys.has("shift");
+  let dx=(right?1:0)-(left?1:0), dz=(back?1:0)-(forward?1:0);
+  const moving=Math.hypot(dx,dz)>0;
+  if(moving){
+    const length=Math.hypot(dx,dz); dx/=length; dz/=length;
+    const speed=(isRunning?10:5.2)*dt;
+    player.position.x+=(dx*Math.cos(yaw)+dz*Math.sin(yaw))*speed;
+    player.position.z+=(-dx*Math.sin(yaw)+dz*Math.cos(yaw))*speed;
+    player.rotation.y=Math.atan2(dx,dz)+yaw;
+    const swing=Math.sin(elapsed*(isRunning?12:8))*0.55;
+    player.userData.legs[0].rotation.x=swing; player.userData.legs[1].rotation.x=-swing;
+    player.userData.arms[0].rotation.x=-swing*0.7; player.userData.arms[1].rotation.x=swing*0.7;
+  } else {
+    for(const limb of [...player.userData.legs,...player.userData.arms]) limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,0,10,dt);
   }
-  const target = new THREE.Vector3(player.position.x + Math.sin(yaw) * 10, 6.5, player.position.z + Math.cos(yaw) * 10);
-  camera.position.lerp(target, 1 - Math.pow(0.001, dt));
-  camera.lookAt(player.position.x, 1.1, player.position.z);
-
-  const night = hour >= 20 || hour < 5;
-  const evening = hour >= 17 && hour < 20;
-  scene.background.set(night ? "#101a2c" : evening ? "#b87958" : "#91b5ca");
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-88,88);
+  player.position.z=THREE.MathUtils.clamp(player.position.z,-13,13);
+  const distance=running||keys.has("shift")?11:9.5;
+  const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*distance,5.2,player.position.z+Math.cos(yaw)*distance);
+  camera.position.lerp(target,1-Math.pow(0.001,dt));
+  camera.lookAt(player.position.x,1.1,player.position.z);
+  const night=hour>=20||hour<5, evening=hour>=17&&hour<20, morning=hour>=5&&hour<11;
+  scene.background.set(night?"#101a2c":evening?"#b87958":morning?"#a9c7d5":"#91b5ca");
   scene.fog.color.copy(scene.background);
-  hemi.intensity = night ? 0.42 : evening ? 0.9 : 1.55;
-  sun.intensity = night ? 0.12 : evening ? 0.65 : 1.8;
-  const pos = rain.geometry.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    let y = pos.getY(i) - dt * (weather === "Snow" ? 2.2 : 19);
-    if (y < 0) y = 28;
-    pos.setY(i, y);
+  scene.fog.near=night?35:55; scene.fog.far=night?150:205;
+  scene.children.find(o=>o.isHemisphereLight).intensity=night?0.42:evening?0.9:1.55;
+  sun.intensity=night?0.12:evening?0.65:1.8;
+  const pos=rain.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    let y=pos.getY(i)-dt*(weatherLabel.textContent.startsWith("SNOW")?2.2:19);
+    if(y<0)y=28; pos.setY(i,y);
   }
-  pos.needsUpdate = true;
-  renderer.render(scene, camera);
+  pos.needsUpdate=true;
+  updateCityLife(dt,elapsed);
+  renderer.render(scene,camera);
 }
-loading?.remove();
-animate();
-
-window.addEventListener("resize", () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.2));
+loading?.remove(); animate();
+window.addEventListener("resize",()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
 });
