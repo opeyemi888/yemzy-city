@@ -23,7 +23,7 @@
       #enter-city{width:min(280px,78%);min-height:49px;margin-top:8px;border:1px solid #48d5a6;border-radius:9px;background:linear-gradient(135deg,#0f9d75,#08785d);color:#fff;font-weight:850;font-size:11px;letter-spacing:.2em;cursor:pointer;box-shadow:0 10px 35px #0f9d7530}
       #enter-city:disabled{opacity:.55;cursor:wait}
       #loading.leaving{opacity:0;visibility:hidden;pointer-events:none}
-      #boot-error{display:none;max-width:360px;color:#ffd4cc;font-size:12px;line-height:1.6}
+      #boot-error{display:none;width:100%;max-width:380px;padding:12px;border:1px solid rgba(255,128,110,.35);border-radius:10px;background:rgba(75,24,24,.28);color:#ffd4cc;font-size:11px;line-height:1.55;text-align:left;overflow-wrap:anywhere;white-space:pre-wrap}#boot-error strong{display:block;margin-bottom:5px;color:#ff9e8e;letter-spacing:.12em;font-size:10px}
       @keyframes loading-sweep{0%{transform:translateX(-120%)}100%{transform:translateX(300%)}}
       @keyframes cityglow{0%,100%{opacity:.25;transform:translateX(-12%)}50%{opacity:.8;transform:translateX(12%)}}
     </style>
@@ -40,27 +40,42 @@
           <p id="loading-message">Preparing your city…</p>
           <div class="loading-track" aria-hidden="true"><span></span></div>
           <button id="enter-city" type="button" disabled>PREPARING CITY…</button>
-          <p id="boot-error" role="alert"></p>
+          <div id="boot-error" role="alert"><strong>STARTUP DIAGNOSTIC</strong><span id="boot-error-detail"></span></div>
         </div>
       </section>
     </main>
     <script>
       window.__yemzyBootFailed = function(message) {
+        if (window.__yemzyBootErrorShown) return;
+        window.__yemzyBootErrorShown = true;
         var error = document.getElementById("boot-error");
+        var detail = document.getElementById("boot-error-detail");
         var button = document.getElementById("enter-city");
         var status = document.getElementById("loading-message");
-        if (error) { error.style.display = "block"; error.textContent = message || "The 3D city could not start on this browser. Please update Chrome and try again."; }
+        if (detail) detail.textContent = message || "Unknown startup error.";
+        if (error) error.style.display = "block";
         if (status) status.textContent = "City startup needs attention";
         if (button) { button.disabled = true; button.textContent = "CITY UNAVAILABLE"; }
       };
+      window.__yemzyStage = "Loading game modules";
       window.addEventListener("error", function(event) {
-        if (!document.documentElement.dataset.yemzyReady) window.__yemzyBootFailed("A startup error stopped the city from loading. Please refresh once; if it continues, send us this screen.");
-      });
-      window.addEventListener("unhandledrejection", function() {
-        if (!document.documentElement.dataset.yemzyReady) window.__yemzyBootFailed("A startup task failed. Please refresh once; if it continues, send us this screen.");
+        if (document.documentElement.dataset.yemzyReady || window.__yemzyBootErrorShown) return;
+        var detail = event.message || "A script or resource failed to load.";
+        if (event.filename) detail += "\\nFile: " + event.filename;
+        if (event.lineno) detail += "\\nLine: " + event.lineno + (event.colno ? ", column: " + event.colno : "");
+        if (event.error && event.error.stack) detail += "\\n" + String(event.error.stack).slice(0,900);
+        window.__yemzyBootFailed("Stage: " + window.__yemzyStage + "\\n" + detail);
+      }, true);
+      window.addEventListener("unhandledrejection", function(event) {
+        if (document.documentElement.dataset.yemzyReady || window.__yemzyBootErrorShown) return;
+        var reason = event.reason;
+        var detail = reason && (reason.stack || reason.message) ? (reason.stack || reason.message) : String(reason || "Unknown rejected task");
+        window.__yemzyBootFailed("Stage: " + window.__yemzyStage + "\\n" + String(detail).slice(0,1200));
       });
       window.setTimeout(function() {
-        if (!document.documentElement.dataset.yemzyReady) window.__yemzyBootFailed("The city is taking too long to start. Your browser may not support the required 3D graphics.");
+        if (!document.documentElement.dataset.yemzyReady && !window.__yemzyBootErrorShown) {
+          window.__yemzyBootFailed("Stage: " + window.__yemzyStage + "\\nNo startup error was reported before the 18-second limit. This may indicate a stalled module download, graphics initialization, or a device resource limit.");
+        }
       }, 18000);
     </script>
     <script type="module" src="/src/main.js"></script>
