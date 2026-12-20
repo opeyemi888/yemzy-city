@@ -14,14 +14,26 @@ function building(scene, x, z, w, d, h, color, glass = false) {
   box(scene, x, 0, z, w, h, d, wall);
   box(scene, x, h, z, w + 0.35, 0.25, d + 0.35, mat("#4c5962"));
   const windowMat = mat(glass ? "#243d50" : "#46545a", 0.35);
-  const rows = Math.min(18, Math.floor(h / 2.4));
-  const cols = Math.max(2, Math.floor(w / 2.5));
+  const rows = Math.min(16, Math.floor(h / 2.4));
+  const cols = Math.min(5, Math.max(2, Math.floor(w / 3.2)));
+  const windowWidth = Math.min(0.9, w / (cols + 1));
+  const windows = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(windowWidth, 1.1, 0.055),
+    windowMat,
+    rows * cols
+  );
+  const dummy = new THREE.Object3D();
+  let index = 0;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const wx = x - w * 0.42 + c * (w * 0.84 / Math.max(1, cols - 1));
-      box(scene, wx, 1.2 + r * 2.25, z + d / 2 + 0.02, Math.min(0.9, w / (cols + 1)), 1.1, 0.055, windowMat);
+      dummy.position.set(wx, 1.75 + r * 2.25, z + d / 2 + 0.02);
+      dummy.updateMatrix();
+      windows.setMatrixAt(index++, dummy.matrix);
     }
   }
+  windows.instanceMatrix.needsUpdate = true;
+  scene.add(windows);
 }
 
 function tree(scene, x, z, scale = 1) {
