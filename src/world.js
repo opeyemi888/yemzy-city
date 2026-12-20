@@ -46,6 +46,48 @@ function box(scene,x,y,z,w,h,d,material){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
   mesh.position.set(x,y+h/2,z); scene.add(mesh); return mesh;
 }
+
+function addMetropolitanStreetDetails(scene){
+  const curb=mat("#777d7c",0.94),paint=mat("#e3e1d8",0.82);
+  const signalHousing=mat("#20272a",0.7);
+  const red=mat("#c94b3e",0.32),amber=mat("#e5b64c",0.32),green=mat("#4f9b70",0.32);
+  // Raised kerbs separate carriageways from pedestrian pavements.
+  for(const z of [-30,0,30]){
+    box(scene,0,0.035,z+6.48,270,0.16,0.22,curb);
+    box(scene,0,0.035,z-6.48,270,0.16,0.22,curb);
+  }
+  for(const x of [-65,65]){
+    box(scene,x+6.48,0.035,0,0.22,0.16,150,curb);
+    box(scene,x-6.48,0.035,0.22,0.16,150,curb);
+  }
+  // Zebra crossings at the six major junctions.
+  for(const roadZ of [-30,0,30])for(const junctionX of [-65,65]){
+    for(let i=-5;i<=5;i++){
+      box(scene,junctionX-8.1,0.055,roadZ+i*1.05,0.72,0.025,0.68,paint);
+      box(scene,junctionX+8.1,0.055,roadZ+i*1.05,0.72,0.025,0.68,paint);
+    }
+    box(scene,junctionX-11.2,0.055,roadZ,0.16,0.025,10.8,paint);
+    box(scene,junctionX+11.2,0.055,roadZ,0.16,0.025,10.8,paint);
+  }
+  for(const roadX of [-65,65])for(const junctionZ of [-30,0,30]){
+    for(let i=-5;i<=5;i++){
+      box(scene,roadX+i*1.05,0.055,junctionZ-8.1,0.68,0.025,0.72,paint);
+      box(scene,roadX+i*1.05,0.055,junctionZ+8.1,0.68,0.025,0.72,paint);
+    }
+    box(scene,roadX,0.055,junctionZ-11.2,10.8,0.025,0.16,paint);
+    box(scene,roadX,0.055,junctionZ+11.2,10.8,0.025,0.16,paint);
+  }
+  // Compact traffic signal assemblies give junctions a recognisable city layout.
+  for(const z of [-30,0,30])for(const x of [-65,65]){
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.1,5.4,7),signalHousing);
+    pole.position.set(x+7.1,2.7,z+7.1);scene.add(pole);
+    box(scene,x+7.1,5.05,z+7.1,0.48,1.05,0.42,signalHousing);
+    for(const [i,lens] of [red,amber,green].entries()){
+      const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.115,8,6),lens);
+      bulb.position.set(x+7.1,5.37-i*0.32,z+7.33);scene.add(bulb);
+    }
+  }
+}
 function building(scene,x,z,w,d,h,color,glass=false){
   solidBuildingFootprints.push({x,z,halfW:w/2+0.65,halfD:d/2+0.65});
   const wall=texturedMat(color,facadeGrain,glass?0.38:0.9,Math.max(1,w/5),Math.max(1,h/5));
@@ -117,6 +159,7 @@ export function buildLagosDistrict(scene){
     box(scene,x-8.2,0.01,0,3.2,0.16,150,concrete);
     for(let z=-70;z<=70;z+=13)box(scene,x,0.05,z,0.14,0.025,5.5,lane);
   }
+  addMetropolitanStreetDetails(scene);
   const lowColors=["#c9b18c","#b9a58c","#d0c2a6","#c5b69a","#c5ad8a","#d1c2a4","#bca88c","#c8b99b"];
   let n=0;
   // Dense but low-cost procedural blocks around the street grid.
