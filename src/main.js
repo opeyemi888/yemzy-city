@@ -20,29 +20,53 @@ const updateCityLife=createCityLife(scene);
 const rain=createWeatherParticles(scene);
 
 function makePlayer() {
-  const player=new THREE.Group();
-  const skin=new THREE.MeshStandardMaterial({color:"#805638",roughness:0.9});
-  const shirt=new THREE.MeshStandardMaterial({color:"#183d5b",roughness:0.85});
-  const trousers=new THREE.MeshStandardMaterial({color:"#202a35",roughness:0.9});
-  const shoe=new THREE.MeshStandardMaterial({color:"#15191e"});
-  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.31,0.62,4,8),shirt);
-  torso.position.y=1.35; player.add(torso);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(0.235,12,10),skin);
-  head.position.y=2.13; player.add(head);
-  const hair=new THREE.Mesh(new THREE.SphereGeometry(0.24,10,7,0,Math.PI*2,0,Math.PI*0.48),new THREE.MeshStandardMaterial({color:"#171513"}));
-  hair.position.y=2.22; player.add(hair);
-  const legs=[],arms=[];
-  for(const side of [-1,1]) {
-    const leg=new THREE.Group(); leg.position.set(side*0.16,0.76,0);
-    const upper=new THREE.Mesh(new THREE.CapsuleGeometry(0.13,0.42,3,7),trousers); upper.position.y=-0.22; leg.add(upper);
-    const foot=new THREE.Mesh(new THREE.BoxGeometry(0.23,0.12,0.38),shoe); foot.position.set(0,-0.55,0.08); leg.add(foot);
+  const player = new THREE.Group();
+  const skin = new THREE.MeshStandardMaterial({ color: "#805638", roughness: 0.82 });
+  const shirt = new THREE.MeshStandardMaterial({ color: "#183d5b", roughness: 0.88 });
+  const trousers = new THREE.MeshStandardMaterial({ color: "#202a35", roughness: 0.9 });
+  const shoe = new THREE.MeshStandardMaterial({ color: "#15191e", roughness: 0.75 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: "#171513", roughness: 0.95 });
+  const eyeMat = new THREE.MeshStandardMaterial({ color: "#171717", roughness: 0.5 });
+  const pelvis = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 0.28, 3, 8), trousers);
+  pelvis.position.y = 0.92; player.add(pelvis);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.31, 0.62, 5, 10), shirt);
+  torso.position.y = 1.39; torso.scale.set(1, 1, 0.78); player.add(torso);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.2, 9), skin);
+  neck.position.y = 1.91; player.add(neck);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.235, 16, 12), skin);
+  head.position.set(0, 2.15, 0.015); head.scale.set(0.92, 1.12, 0.94); player.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.245, 14, 9, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat);
+  hair.position.set(0, 2.24, -0.005); player.add(hair);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 7), skin);
+  nose.position.set(0, 2.13, 0.23); nose.scale.set(0.72, 1.1, 1.1); player.add(nose);
+  for (const side of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 7), skin);
+    ear.position.set(side * 0.22, 2.13, 0); player.add(ear);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 7, 6), eyeMat);
+    eye.position.set(side * 0.085, 2.19, 0.215); player.add(eye);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.025), hairMat);
+    brow.position.set(side * 0.085, 2.235, 0.21); player.add(brow);
+  }
+  const legs = [], arms = [];
+  for (const side of [-1, 1]) {
+    const leg = new THREE.Group(); leg.position.set(side * 0.16, 0.78, 0);
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.135, 0.43, 4, 8), trousers);
+    thigh.position.y = -0.22; leg.add(thigh);
+    const shoeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.4), shoe);
+    shoeMesh.position.set(0, -0.56, 0.09); leg.add(shoeMesh);
     player.add(leg); legs.push(leg);
-    const arm=new THREE.Group(); arm.position.set(side*0.38,1.68,0);
-    const limb=new THREE.Mesh(new THREE.CapsuleGeometry(0.095,0.48,3,6),shirt); limb.position.y=-0.28; arm.add(limb);
-    const hand=new THREE.Mesh(new THREE.SphereGeometry(0.095,7,6),skin); hand.position.y=-0.57; arm.add(hand);
+    const arm = new THREE.Group(); arm.position.set(side * 0.37, 1.68, 0);
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.14, 9, 8), shirt);
+    shoulder.position.y = -0.05; arm.add(shoulder);
+    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.35, 4, 8), shirt);
+    upperArm.position.y = -0.27; arm.add(upperArm);
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.28, 4, 8), shirt);
+    forearm.position.y = -0.59; arm.add(forearm);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 7), skin);
+    hand.position.y = -0.82; arm.add(hand);
     player.add(arm); arms.push(arm);
   }
-  player.userData={legs,arms};
+  player.userData = { legs, arms };
   return player;
 }
 const player=makePlayer(); player.position.set(0,0,5); scene.add(player);
