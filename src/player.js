@@ -12,17 +12,22 @@ function capsule(parent, radius, length, mat, position, scale=[1,1,1]) {
 export function createPlayer(profile = {}) {
   const root=new THREE.Group();
   const skin=material(profile.skin || "#875b43"), skinLight=material(profile.skin || "#98694e");
-  const shirt=material("#244d68"), shirtTrim=material("#d4dce2");
+  const shirt=material(profile.gender==="female"?"#7b426c":"#244d68"), shirtTrim=material("#d4dce2");
+  const isFemale=profile.gender==="female";
   const pants=material("#202a36"), shoes=material("#111820",0.65);
   const hair=material("#171513"), eyes=material("#171717",0.35);
   const pelvis=capsule(root,0.23,0.28,pants,[0,0.91,0],[1.05,0.9,0.82]);
-  const torso=capsule(root,0.30,0.62,shirt,[0,1.42,0],[1.04,1.05,0.78]);
+  const torso=capsule(root,0.30,0.62,shirt,[0,1.42,0],[isFemale?0.96:1.04,1.05,0.78]);
   const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.105,0.12,0.19,12),skin);
   neck.position.y=1.91; root.add(neck);
   const head=new THREE.Mesh(new THREE.SphereGeometry(0.235,24,18),skin);
   head.position.set(0,2.15,0.015); head.scale.set(0.9,1.13,0.94); root.add(head);
   const hairCap=new THREE.Mesh(new THREE.SphereGeometry(0.244,20,14,0,Math.PI*2,0,Math.PI*0.53),hair);
   hairCap.position.set(0,2.25,-0.005); root.add(hairCap);
+  if(isFemale){
+    const longHair=new THREE.Mesh(new THREE.SphereGeometry(0.225,16,12),hair);
+    longHair.position.set(0,2.02,-0.105);longHair.scale.set(1.02,1.22,0.78);root.add(longHair);
+  }
   const nose=new THREE.Mesh(new THREE.SphereGeometry(0.047,12,9),skinLight);
   nose.position.set(0,2.12,0.222); nose.scale.set(0.75,1.1,1); root.add(nose);
   for(const side of [-1,1]){
