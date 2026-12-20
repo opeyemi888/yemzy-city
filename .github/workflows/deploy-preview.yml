@@ -1,0 +1,51 @@
+name: YEMZY CITY development preview
+
+on:
+  push:
+    branches:
+      - yemzy-development
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: yemzy-city-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - name: Check out development code
+        uses: actions/checkout@v4
+        with:
+          ref: yemzy-development
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build browser game
+        run: npm run build
+
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy development preview
+        id: deployment
+        uses: actions/deploy-pages@v4
