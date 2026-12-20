@@ -34,6 +34,16 @@ function building(scene, x, z, w, d, h, color, glass = false) {
   }
   windows.instanceMatrix.needsUpdate = true;
   scene.add(windows);
+  const trim = mat(glass ? "#aebdc4" : "#d7cbb7", 0.72);
+  const dark = mat("#182b38", 0.34);
+  box(scene, x, 0.25, z + d / 2 + 0.11, w * 0.82, 0.22, 0.18, trim);
+  box(scene, x, h - 0.22, z + d / 2 + 0.11, w * 0.92, 0.18, 0.18, trim);
+  box(scene, x - w * 0.28, 0.05, z + d / 2 + 0.16, w * 0.22, 2.25, 0.12, dark);
+  box(scene, x - w * 0.28, 2.25, z + d / 2 + 0.28, w * 0.38, 0.16, 0.7, trim);
+  if (h > 35) {
+    for (let level = 5; level < h; level += 5) box(scene, x, level, z + d / 2 + 0.09, w * 0.96, 0.09, 0.12, trim);
+    for (let fin = -1; fin <= 1; fin++) box(scene, x + fin * w * 0.32, 0.4, z + d / 2 + 0.12, 0.12, h - 0.8, 0.16, trim);
+  }
 }
 
 function tree(scene, x, z, scale = 1) {
@@ -69,6 +79,15 @@ export function buildLagosDistrict(scene) {
     if (i%3===1) box(scene,x,h,z,w*0.42,2,d*0.42,mat("#536675"));
   }
   for (let x=-42;x<=42;x+=14) { tree(scene,x,11.5,0.9); tree(scene,x+5,-11.5,0.82); }
+  const poleMat=mat("#3a4248",0.58), lampMat=mat("#f6e4b5",0.35);
+  for(let x=-42;x<=42;x+=21) {
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,5.6,7),poleMat);
+    pole.position.set(x,2.8,7.4); scene.add(pole);
+    box(scene,x+0.55,5.45,7.4,1.15,0.09,0.16,poleMat);
+    const lamp=new THREE.Mesh(new THREE.BoxGeometry(0.48,0.14,0.34),lampMat);
+    lamp.position.set(x+1.02,5.35,7.4); scene.add(lamp);
+    const pole2=pole.clone(); pole2.position.z=-7.4; scene.add(pole2);
+  }
 }
 
 function makeCar(color, x, z, direction) {
