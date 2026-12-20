@@ -29,7 +29,7 @@ let activeProfile=null;
 const hud=document.createElement("section");
 hud.className="hud";
 hud.innerHTML=`
-  <div class="brand"><strong>YEMZY CITY</strong><span>DISTRICT 01 · LAGOS</span><span class="district-note">EXPANDED CITY FOUNDATION</span></div>
+  <div class="brand"><strong>YEMZY CITY</strong><span>DISTRICT 01 · LAGOS</span><span id="player-label" class="player-label">PLAYER PROFILE</span><span class="district-note">EXPANDED CITY FOUNDATION</span></div>
   <div class="status"><span id="clock-label">3:00 PM</span><span id="weather-label">CLEAR WEATHER</span><span id="people-label">CITY LIFE ACTIVE</span></div>
   <div class="tools"><button id="time-btn">TIME: AFTERNOON</button><button id="weather-btn">WEATHER: CLEAR</button><button id="quit-btn">QUIT GAME</button><button id="interact-btn">FIND ENTRANCE</button><button id="sit-btn" hidden>SIT</button><button id="talk-btn" hidden>TALK</button><span id="interaction-hint">Approach a marked building entrance</span></div>
   <div class="hint">WASD / ARROWS · DRAG TO LOOK · SHIFT TO RUN · E ENTER / EXIT · F SIT · G TALK</div>
@@ -44,7 +44,7 @@ const musicPlayer=createMusicPlayer(hud.querySelector(".tools"), true, enabled =
 });
 const timeBtn=hud.querySelector("#time-btn"),weatherBtn=hud.querySelector("#weather-btn");
 const clockLabel=hud.querySelector("#clock-label"),weatherLabel=hud.querySelector("#weather-label");
-const interactBtn=hud.querySelector("#interact-btn"),interactionHint=hud.querySelector("#interaction-hint");
+const interactBtn=hud.querySelector("#interact-btn"),interactionHint=hud.querySelector("#interaction-hint");\nconst playerLabel=hud.querySelector("#player-label");
 hud.querySelector("#quit-btn").addEventListener("click",()=>{
   if(activeProfile)saveLastPosition(activeProfile,player.position);
   musicPlayer.pause();
