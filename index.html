@@ -11,13 +11,13 @@
       body{background:#080d14;color:#f5f7fa;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
       #loading{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,rgba(26,57,73,.84),rgba(8,15,24,.96) 58%,#05090f 100%);color:#fff;text-align:center;transition:opacity .65s ease,visibility .65s ease}
       #loading:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 15%,rgba(16,157,117,.08) 50%,transparent 85%);animation:cityglow 7s ease-in-out infinite}
-      .loading-panel{position:relative;width:min(460px,100%);display:flex;flex-direction:column;align-items:center;gap:16px;padding:clamp(26px,7vw,48px) 20px;border:1px solid rgba(190,220,229,.18);border-radius:22px;background:rgba(6,15,24,.58);box-shadow:0 28px 100px #0009;backdrop-filter:blur(14px)}
+      .loading-panel{position:relative;width:min(460px,100%);max-height:calc(100dvh - 24px);overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:clamp(18px,5vw,36px) 20px;border:1px solid rgba(190,220,229,.18);border-radius:22px;background:rgba(6,15,24,.58);box-shadow:0 28px 100px #0009;backdrop-filter:blur(14px)}
       .loading-mark{width:46px;height:46px;border:1px solid rgba(69,208,161,.55);border-radius:14px;display:grid;place-items:center;color:#5fe0b0;font-size:21px;font-weight:900;letter-spacing:-.08em;box-shadow:0 0 36px #0f9d7533}
       .loading-kicker{margin:3px 0 0;color:#9fb8c6;font-size:10px;font-weight:700;letter-spacing:.42em}
       .loading-panel h1{margin:0;font-size:clamp(34px,10vw,58px);font-weight:850;letter-spacing:.12em;line-height:1.05;text-shadow:0 8px 36px #000}
       .loading-tagline{margin:0 0 13px;color:#d0dce2;font-size:clamp(9px,2.5vw,11px);letter-spacing:.22em}
       .loading-rule{width:54px;height:2px;background:#0f9d75;border-radius:3px;box-shadow:0 0 16px #0f9d75}
-      #loading-message{margin:0;color:#aebfc9;font-size:12px;letter-spacing:.08em}
+      #loading-message{margin:0;color:#aebfc9;font-size:12px;letter-spacing:.08em}#loading-stage{margin:0;color:#72d9b4;font-size:9px;font-weight:750;letter-spacing:.12em}
       .loading-track{width:min(280px,78%);height:3px;overflow:hidden;border-radius:20px;background:#263946}
       .loading-track span{display:block;width:36%;height:100%;border-radius:20px;background:#39d5a2;animation:loading-sweep 1.35s ease-in-out infinite}
       #enter-city{width:min(280px,78%);min-height:49px;margin-top:8px;border:1px solid #48d5a6;border-radius:9px;background:linear-gradient(135deg,#0f9d75,#08785d);color:#fff;font-weight:850;font-size:11px;letter-spacing:.2em;cursor:pointer;box-shadow:0 10px 35px #0f9d7530}
@@ -26,6 +26,7 @@
       #boot-error{display:none;width:100%;max-width:380px;padding:12px;border:1px solid rgba(255,128,110,.35);border-radius:10px;background:rgba(75,24,24,.28);color:#ffd4cc;font-size:11px;line-height:1.55;text-align:left;overflow-wrap:anywhere;white-space:pre-wrap}#boot-error strong{display:block;margin-bottom:5px;color:#ff9e8e;letter-spacing:.12em;font-size:10px}
       @keyframes loading-sweep{0%{transform:translateX(-120%)}100%{transform:translateX(300%)}}
       @keyframes cityglow{0%,100%{opacity:.25;transform:translateX(-12%)}50%{opacity:.8;transform:translateX(12%)}}
+      @media (max-width: 900px) and (orientation: landscape) and (max-height: 520px){#loading{padding:8px}.loading-panel{width:min(680px,100%);max-height:calc(100dvh - 16px);display:grid;grid-template-columns:54px 1fr 1fr;grid-template-areas:"mark kicker kicker" "mark title title" "tag tag tag" "message message message" "stage stage stage" "track track track" "button button button" "error error error";gap:5px 12px;padding:10px 16px;border-radius:14px}.loading-mark{grid-area:mark;width:42px;height:42px;align-self:center}.loading-kicker{grid-area:kicker;align-self:end;text-align:left}.loading-panel h1{grid-area:title;text-align:left;font-size:clamp(24px,5vh,38px)}.loading-tagline{grid-area:tag;margin:0;font-size:8px}.loading-rule{display:none}#loading-message{grid-area:message;font-size:10px}#loading-stage{grid-area:stage;font-size:8px}.loading-track{grid-area:track;width:100%}#enter-city{grid-area:button;width:100%;min-height:36px;margin:0;font-size:10px}#boot-error{grid-area:error;max-height:18vh;overflow:auto;padding:7px;font-size:9px}.loading-panel{align-content:center}}
     </style>
   </head>
   <body>
@@ -38,6 +39,7 @@
           <p class="loading-tagline">YOUR WORLD. YOUR LIFE. YOUR CITY.</p>
           <span class="loading-rule" aria-hidden="true"></span>
           <p id="loading-message">Preparing your city…</p>
+          <p id="loading-stage" aria-live="polite">STATUS: CONNECTING TO THE CITY</p>
           <div class="loading-track" aria-hidden="true"><span></span></div>
           <button id="enter-city" type="button" disabled>PREPARING CITY…</button>
           <div id="boot-error" role="alert"><strong>STARTUP DIAGNOSTIC</strong><span id="boot-error-detail"></span></div>

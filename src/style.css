@@ -127,3 +127,40 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     font: 600 9px system-ui; letter-spacing: .12em;
   }
 }
+
+
+/* Compact landscape layout for short mobile screens: keep every control visible. */
+@media (max-width: 900px) and (orientation: landscape) {
+  html, body, #game { width:100%; height:100%; height:100dvh; overflow:hidden; }
+  .hud { padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  .brand { top:7px; left:10px; gap:2px; }
+  .brand strong { font-size:11px; }
+  .brand span, .player-label { font-size:7px; }
+  .status { top:7px; right:10px; gap:3px; font-size:8px; }
+  .tools { top:54px; right:10px; gap:4px; max-width:138px; }
+  .tools button { padding:5px 7px; border-radius:7px; font-size:7px; }
+  #interaction-hint { max-width:132px; font-size:7px; }
+  .mobile-pad { left:10px; bottom:8px; gap:2px; }
+  .mobile-pad div { gap:3px; }
+  .mobile-pad button { width:36px; height:32px; font-size:13px; border-radius:7px; }
+  .mobile-pad .run-btn { height:26px; padding:0 8px; font-size:7px; }
+  .hint { left:10px; bottom:3px; max-width:42%; font-size:6px; line-height:1.25; }
+  .onboarding { padding:6px; overflow:hidden; }
+  .onboarding-panel { width:min(620px,94vw); max-height:calc(100dvh - 12px); overflow-y:auto; gap:5px; padding:8px 14px; }
+  .onboarding-panel h1 { font-size:22px; }
+  .onboarding-kicker, .field-label { font-size:8px; }
+  .onboarding-subtitle { margin:0; font-size:9px; }
+  #player-name { height:36px; }
+  .choice,.skin-choice { min-height:30px; }
+  .skin-choice { flex-basis:34px; min-height:30px; }
+  #profile-enter { height:38px; }
+  .local-save-note { font-size:8px; }
+}
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 360px) {
+  .brand { top:4px; }
+  .status { top:4px; }
+  .tools { top:45px; }
+  .mobile-pad { bottom:5px; }
+  .mobile-pad button { width:31px; height:28px; }
+  .hint { display:none; }
+}

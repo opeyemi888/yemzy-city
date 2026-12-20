@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import "./style.css";
 import { buildLagosDistrict, createWeatherParticles, createCityLife, isBlockedPosition } from "./world.js";
 import { createPlayer, animatePlayer } from "./player.js";
@@ -6,35 +8,65 @@ import { createEnterableBuildings } from "./buildings.js";
 import { createOnboarding, saveLastPosition } from "./onboarding.js";
 
 
-window.__yemzyStage = "Preparing the 3D scene";
+const setBootStage = (stage) => { window.__yemzyStage = stage; const label=document.querySelector("#loading-stage"); if(label) label.textContent="STATUS: "+stage.toUpperCase(); };
+setBootStage("Preparing the 3D scene");
 const root=document.querySelector("#game");
 const loading=document.querySelector("#loading");
 const scene=new THREE.Scene();
-scene.background=new THREE.Color("#91b5ca");
-scene.fog=new THREE.Fog("#91b5ca",70,260);
+scene.background=new THREE.Color("#a8c2d0");
+scene.fog=new THREE.Fog("#a8c2d0",62,245);
+scene.environmentIntensity=0.82;
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,650);
 let renderer;
-window.__yemzyStage = "Creating WebGL graphics renderer";
+setBootStage("Creating WebGL graphics renderer");
 try {
   renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"low-power"});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1));
   renderer.setSize(innerWidth,innerHeight);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.08;
+  // Reserve real-time shadow maps for devices with enough memory; low-end phones keep the lighter path.
+  const supportsRealtimeShadows=(navigator.deviceMemory||4)>=6;
+  renderer.shadowMap.enabled=supportsRealtimeShadows;
+  if(supportsRealtimeShadows) renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   root.appendChild(renderer.domElement);
 } catch (error) {
   window.__yemzyBootFailed?.("Stage: Creating WebGL graphics renderer\\n" + (error?.message || String(error)) + (error?.stack ? "\\n" + String(error.stack).slice(0,700) : ""));
   throw error;
 }
-window.__yemzyStage = "Building Lagos environment";
-scene.add(new THREE.HemisphereLight("#dceaf2","#4b5548",1.55));
-const sun=new THREE.DirectionalLight("#fff0d3",1.8);sun.position.set(-34,55,28);scene.add(sun);
+setBootStage("Building the city environment");
+// Give physically based materials a real reflection environment immediately,
+// then replace the lightweight fallback with a 1K African-city sunset HDRI.
+const pmremGenerator=new THREE.PMREMGenerator(renderer);
+pmremGenerator.compileEquirectangularShader();
+const fallbackEnvironment=new RoomEnvironment(renderer);
+scene.environment=pmremGenerator.fromScene(fallbackEnvironment).texture;
+fallbackEnvironment.dispose();
+new RGBELoader().setDataType(THREE.HalfFloatType).load(
+  "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/sunset_jhbcentral_1k.hdr",
+  hdrTexture=>{
+    hdrTexture.mapping=THREE.EquirectangularReflectionMapping;
+    scene.environment=pmremGenerator.fromEquirectangular(hdrTexture).texture;
+    hdrTexture.dispose();
+    pmremGenerator.dispose();
+  },
+  undefined,
+  ()=>{pmremGenerator.dispose();console.warn("YEMZY CITY: HDRI unavailable; using generated reflection environment.");}
+);
+const hemisphere=new THREE.HemisphereLight("#c9d9e7","#514638",0.92);
+scene.add(hemisphere);
+const sun=new THREE.DirectionalLight("#fff0d3",2.55);sun.position.set(-34,58,28);
+if(renderer.shadowMap.enabled){sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-110;sun.shadow.camera.right=110;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;sun.shadow.bias=-0.00018;}
+scene.add(sun);
 buildLagosDistrict(scene);
-window.__yemzyStage = "Creating city activity and buildings";
+setBootStage("Creating city activity and buildings");
 const updateCityLife=createCityLife(scene);
 const buildings=createEnterableBuildings(scene);
 const rain=createWeatherParticles(scene);
+if(renderer.shadowMap.enabled){scene.traverse(object=>{if(object.isMesh||object.isInstancedMesh){object.castShadow=true;object.receiveShadow=true;}});}
 
-window.__yemzyStage = "Creating player and interface";
+setBootStage("Creating player and controls");
 let player=createPlayer();player.position.set(0,0,5);scene.add(player);
 let activeProfile=null;
 const hud=document.createElement("section");
@@ -153,11 +185,12 @@ function animate(){
   camera.position.lerp(target,1-Math.pow(0.001,dt));
   camera.lookAt(player.position.x,buildings.isInside()?1.35:1.1,player.position.z);
   const night=hour>=20||hour<5,evening=hour>=17&&hour<20,morning=hour>=5&&hour<11;
-  scene.background.set(buildings.isInside()?"#453f38":night?"#101a2c":evening?"#b87958":morning?"#a9c7d5":"#91b5ca");
+  scene.background.set(buildings.isInside()?"#453f38":night?"#101a2c":evening?"#c58b6d":morning?"#b5c8d2":"#a8c2d0");
   scene.fog.color.copy(scene.background);
   scene.fog.near=night?45:70;scene.fog.far=night?180:260;
-  scene.children.find(o=>o.isHemisphereLight).intensity=night?0.42:evening?0.9:1.55;
-  sun.intensity=night?0.12:evening?0.65:1.8;
+  hemisphere.intensity=night?0.28:evening?0.68:morning?0.88:0.98;
+  sun.color.set(night?"#8ea8d6":evening?"#ffb978":morning?"#ffd5a2":"#fff3df");
+  sun.intensity=night?0.08:evening?1.18:morning?2.05:2.35;
   const pos=rain.geometry.attributes.position;
   for(let i=0;i<pos.count;i++){
     let y=pos.getY(i)-dt*(weatherLabel.textContent.startsWith("SNOW")?2.2:19);
@@ -172,7 +205,7 @@ function animate(){
   if(!sitBtn.hidden)sitBtn.textContent=buildings.isSitting()?"STAND UP":"SIT";
   renderer.render(scene,camera);
 }
-window.__yemzyStage = "Rendering the initial Lagos scene";
+setBootStage("Rendering the city preview");
 // Show a live 3D view of Lagos behind the welcome screen before asking for a profile.
 camera.position.set(0,30,58);
 camera.lookAt(0,28,-68);
@@ -211,7 +244,7 @@ if(enterCityButton){
     }});
   },{once:true});
 }
-window.__yemzyStage = "Ready";
+setBootStage("Ready to enter");
 window.addEventListener("resize",()=>{
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
